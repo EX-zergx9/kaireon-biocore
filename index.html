@@ -2,7 +2,7 @@
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Kairéon BioCore — EX-01 Telemetría Biológica</title>
 
   <!-- PWA & Mobile Optimization (Galaxy S25 Ultra / Android / iOS) -->
@@ -281,14 +281,52 @@
       #week-view .grid-cols-7 {gap:2px}
       input,select,textarea {max-width:100%}
     }
-    @media(min-width:1024px){
-      :root .kai-tools,:root .kai-mast,:root main {max-width:76rem}
-      :root #day-view:not(.hidden),:root #week-view:not(.hidden) {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1rem;align-items:start}
-      :root #day-view>*,:root #week-view>* {margin:0}
-      :root #day-view>section:first-child,:root #day-view>details,:root #week-view>section:first-child {grid-column:1/-1}
-      :root #day-view>section:nth-child(2){grid-row:span 2}
-      :root #day-view>section:nth-child(5){grid-column:1/-1}
-      :root #week-view>section:nth-child(2){grid-row:span 2}
+
+    /* One reading column at every viewport size. */
+    body {--rail:34rem;--gutter:clamp(12px,3.8vw,20px);overflow-wrap:anywhere}
+    body main,.kai-mast,.kai-tools {width:100%;max-width:var(--rail);margin-inline:auto;
+      padding-left:max(var(--gutter),env(safe-area-inset-left));padding-right:max(var(--gutter),env(safe-area-inset-right))}
+    body main {padding-bottom:max(20px,env(safe-area-inset-bottom))}
+    .kai-mast {min-height:96px;padding-block:12px}
+    .kai-identity {max-width:76%}
+    .kai-identity h1 {font-size:3rem;margin-block:3px}
+    .kai-deck {font-size:.86rem}
+    .kai-tools {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-block:8px}
+    .kai-tools>div:first-child {justify-content:space-between;gap:4px}
+    .kai-tools>div:last-child {display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:6px}
+    .kai-tools>div:last-child button {justify-content:center}
+    #btn-import-label {min-width:0;max-width:100%}
+    .kai-calendar,.kai-calendar>div {min-width:0}
+    .kai-calendar button {padding-inline:6px}
+    #week-range-label {white-space:normal;text-align:center;max-width:10em}
+    button,summary,.fixed label:has(input[type=file]) {touch-action:manipulation}
+    .kai-tools button,main button,main summary,.fixed button {min-height:44px}
+    .kai-tools button:has(svg:only-child),button[title="Eliminar entrada"] {min-width:44px}
+    .kai-tools .view-tab {padding-inline:10px}
+    #day-view>.monolith-card,#week-view>.monolith-card {padding:clamp(12px,3.8vw,20px)}
+    main .flex>*,.fixed .flex>*,main .grid>*,.fixed .grid>* {min-width:0}
+    #day-view .justify-between,#week-view .justify-between,#meals-list .flex {flex-wrap:wrap}
+    #day-view svg[viewBox="0 0 180 180"] {width:9.5rem;height:9.5rem}
+    #cal-remaining {font-size:2.25rem}
+    .fixed input:not([type=checkbox]):not([type=radio]),.fixed select,.fixed textarea,
+    main input:not([type=checkbox]),main select {font-size:16px;min-height:44px}
+    .fixed textarea {max-height:30dvh}
+    .fixed[id$="-modal"] {padding:0;align-items:stretch;overflow:auto;overscroll-behavior:contain}
+    .fixed[id$="-modal"]>.monolith-card {width:100%;max-width:var(--rail);height:100%;max-height:100%;
+      overflow:auto;overscroll-behavior:contain;margin:auto;border-radius:0;
+      padding:max(16px,env(safe-area-inset-top)) max(var(--gutter),env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(var(--gutter),env(safe-area-inset-left))}
+    body:has(.fixed[id$="-modal"]:not(.hidden)) {overflow:hidden}
+    #import-modal label:has(input[type=radio]) {width:100%;min-height:40px}
+    #week-bars-grid {gap:3px;grid-template-columns:repeat(7,minmax(0,1fr))}
+    #week-bars-grid button {width:100%;min-width:0}
+    #week-bars-grid .week-day-box {height:7rem;padding:2px}
+    #week-view button.whitespace-nowrap, #btn-toggle-closure {white-space:normal}
+    #toast-container {max-width:min(22rem,calc(100% - 2rem))}
+    @media(max-width:400px){
+      .kai-tools>div:first-child {display:grid;grid-template-columns:auto minmax(0,1fr)}
+      .kai-calendar>div {width:100%;justify-content:space-between}
+      .kai-calendar input {width:100%;min-width:0;padding-inline:0}
+      .kai-calendar button {min-width:28px}
     }
 </style>
 <!-- Embedded typeface credits
@@ -403,7 +441,7 @@ License: GPL-2.0+
 
 -->
 </head>
-<body class="min-h-screen font-sans antialiased selection:bg-pneuma-core/30 selection:text-gold-pale pb-20 md:pb-12">
+<body class="min-h-screen font-sans antialiased selection:bg-pneuma-core/30 selection:text-gold-pale pb-20 ">
 
   <!-- Toast Notification Container (Sin alert/confirm) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
@@ -462,8 +500,8 @@ License: GPL-2.0+
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
 
-            <input type="date" aria-label="Fecha del registro" id="date-picker" onchange="selectDate(this.value)" class="bg-transparent text-xs sm:text-sm font-mono text-zinc-200 px-1.5 py-1 focus:outline-none cursor-pointer">
-            <span id="week-range-label" class="hidden text-xs sm:text-sm font-mono text-gold-pale px-2 py-1 whitespace-nowrap"></span>
+            <input type="date" aria-label="Fecha del registro" id="date-picker" onchange="selectDate(this.value)" class="bg-transparent text-xs  font-mono text-zinc-200 px-1.5 py-1 focus:outline-none cursor-pointer">
+            <span id="week-range-label" class="hidden text-xs  font-mono text-gold-pale px-2 py-1 whitespace-nowrap"></span>
 
             <button onclick="navigateTemporal(1)" title="Siguiente" class="p-2 text-zinc-400 hover:text-gold-pale hover:bg-white/5 active:scale-95 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -475,13 +513,13 @@ License: GPL-2.0+
       <!-- Acciones Rápidas -->
       <div class="flex items-center gap-2">
         <button class="quick-meal" onclick="openModal('manual-meal-modal')">+ Comida</button>
-        <button onclick="openModal('import-modal')" class="flex items-center gap-1.5 px-3.5 py-2 font-bold text-xs sm:text-sm hover:brightness-110 active:scale-95 transition">
+        <button onclick="openModal('import-modal')" class="flex items-center gap-1.5 px-3.5 py-2 font-bold text-xs  hover:brightness-110 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           <span id="btn-import-label" class="whitespace-nowrap">Importar de Xely</span>
         </button>
         <button onclick="openModal('settings-modal')" title="Perfil y Respaldo" class="flex items-center gap-1.5 px-3 py-2 bg-obsidian-abyss border border-gold-dim text-gold-pale hover:border-gold-pale/60 active:scale-95 transition text-xs font-medium">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-          <span class="hidden md:inline">Perfil y Respaldo</span>
+          <span class="hidden ">Perfil y Respaldo</span>
         </button>
       </div>
     </div>
@@ -491,7 +529,7 @@ License: GPL-2.0+
   <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
 
     <!-- Recordatorio discreto de respaldo (solo visible si hay >=3 días sin respaldar en 7+ días) -->
-    <div id="backup-reminder-banner" class="hidden p-3.5 bg-obsidian-abyss border border-gold-pale/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+    <div id="backup-reminder-banner" class="hidden p-3.5 bg-obsidian-abyss border border-gold-pale/35 flex flex-col   justify-between gap-2.5 text-xs">
       <div class="flex items-center gap-2 text-zinc-300">
         <span class="text-gold-pale">✦</span>
         <span id="backup-reminder-text">Tus datos viven solo en este dispositivo. Guarda una copia en 1 toque.</span>
@@ -508,7 +546,7 @@ License: GPL-2.0+
     <div id="day-view" class="space-y-5">
 
       <!-- 2. Protocolo de Ayuno y Perfil Biométrico -->
-      <section class="monolith-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section class="monolith-card p-4  flex flex-col   justify-between gap-4">
         <div class="flex flex-wrap items-center gap-2.5">
           <button id="fasting-status-toggle" onclick="toggleFastingState()" class="flex items-center gap-2.5 px-3.5 py-2 border transition active:scale-95">
             <span id="fasting-dot" class="w-2.5 h-2.5 rounded-full"></span>
@@ -523,7 +561,7 @@ License: GPL-2.0+
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-3 sm:pt-0 border-gold-dim">
+        <div class="flex flex-wrap items-center justify-between  gap-3 border-t  pt-3  border-gold-dim">
           <button onclick="openModal('settings-modal')" id="profile-summary-strip" title="Editar perfil biométrico" class="text-xs font-mono text-zinc-400 hover:text-gold-pale transition text-left">37a · 1.73m · 79kg</button>
           <span id="header-goal-badge" class="sr-only"></span>
           <select aria-label="Objetivo nutricional" id="goal-selector" onchange="changeGoal(this.value)" class="bg-obsidian-abyss border border-gold-dim text-xs font-medium text-gold-pale px-3 py-2 focus:outline-none focus:border-gold-pale cursor-pointer">
@@ -535,7 +573,7 @@ License: GPL-2.0+
       </section>
 
       <!-- 3. Balance Energético, Macronutrientes y Actividad Física (Ancho completo) -->
-      <section class="monolith-card p-5 sm:p-6 space-y-5">
+      <section class="monolith-card p-5  space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2>Balance energético</h2>
@@ -547,9 +585,9 @@ License: GPL-2.0+
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-6">
+        <div class="grid grid-cols-1  items-center gap-6">
           <!-- Anillo Circular -->
-          <div class="sm:col-span-5 flex justify-center relative">
+          <div class="flex justify-center relative">
             <svg class="w-48 h-48" viewBox="0 0 180 180">
               <defs>
                 <linearGradient id="ringGoldPneuma" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -571,19 +609,19 @@ License: GPL-2.0+
           </div>
 
           <!-- KPIs + Barras de Macros -->
-          <div class="sm:col-span-7 space-y-4">
+          <div class="space-y-4">
             <div class="kpi-strip grid grid-cols-3 gap-2 text-center">
               <div class="monolith-subcard p-2.5">
                 <div class="text-[10px] uppercase tracking-wider text-zinc-400">Consumido</div>
-                <div id="cal-consumed" class="text-sm sm:text-base font-bold text-white font-mono mt-0.5">0</div>
+                <div id="cal-consumed" class="text-sm  font-bold text-white font-mono mt-0.5">0</div>
               </div>
               <div class="monolith-subcard p-2.5">
                 <div class="text-[10px] uppercase tracking-wider text-zinc-400">Actividad</div>
-                <div id="cal-exercise" class="text-sm sm:text-base font-bold text-pneuma-glow font-mono mt-0.5">+0</div>
+                <div id="cal-exercise" class="text-sm  font-bold text-pneuma-glow font-mono mt-0.5">+0</div>
               </div>
               <div class="monolith-subcard p-2.5">
                 <div class="text-[10px] uppercase tracking-wider text-zinc-400">Meta Total</div>
-                <div id="cal-target" class="text-sm sm:text-base font-bold text-gold-pale font-mono mt-0.5">2.200</div>
+                <div id="cal-target" class="text-sm  font-bold text-gold-pale font-mono mt-0.5">2.200</div>
               </div>
             </div>
 
@@ -656,14 +694,14 @@ License: GPL-2.0+
             <span id="exercise-water-hint" class="hidden text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">+500 ml meta hidratación</span>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="grid grid-cols-2  gap-2">
             <button onclick="selectPresetExercise('Descanso', 0)" data-ex="Descanso" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Descanso</button>
             <button onclick="selectPresetExercise('Caminata', 180)" data-ex="Caminata" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Caminata (+180)</button>
             <button onclick="selectPresetExercise('Fuerza / Gym', 280)" data-ex="Fuerza / Gym" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Fuerza / Gym (+280)</button>
             <button onclick="selectPresetExercise('Cardio / Trote', 400)" data-ex="Cardio / Trote" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Cardio / Trote (+400)</button>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="flex flex-col  items-stretch  gap-2">
             <input type="text" id="custom-ex-name" placeholder="Actividad opcional (ej. HIIT Barra, Pilates, Bici)" class="flex-1 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white focus:outline-none focus:border-pneuma-core">
             <div class="flex items-center gap-2">
               <input type="number" id="custom-ex-kcal" placeholder="kcal (ej. 350)" class="w-32 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-pneuma-core">
@@ -675,8 +713,38 @@ License: GPL-2.0+
         </div>
       </section>
 
+      <!-- 6. Registro de Ingestas del Día (Apartado completo propio) -->
+      <section class="monolith-card p-5  space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2>Registro de Ingestas</h2>
+            <p id="meals-count-subtitle" class="text-xs text-zinc-400">0 entradas registradas hoy</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openModal('manual-meal-modal')" class="px-3 py-1.5 bg-obsidian-deep hover:bg-white/5 border border-gold-dim text-xs font-medium text-gold-pale active:scale-95 transition">
+              + Manual
+            </button>
+            <button onclick="requestResetDay()" id="btn-reset-day" class="px-3 py-1.5 bg-obsidian-deep hover:bg-rose-950/40 border border-white/10 text-xs font-medium text-zinc-400 hover:text-rose-300 active:scale-95 transition">
+              Reiniciar Día
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra discreta de Cierre de Alimentación -->
+        <div id="closure-bar" class="p-3.5 bg-obsidian-deep/80 border border-gold-dim flex flex-col   justify-between gap-2.5">
+          <div class="text-xs text-zinc-300" id="closure-bar-text">
+            Anota tus comidas del día para habilitar el cierre de alimentación.
+          </div>
+          <button id="btn-toggle-closure" onclick="toggleFoodClosure()" class="px-3.5 py-1.5 text-xs font-semibold border border-gold-pale/45 bg-gold-pale/10 text-gold-pale hover:bg-gold-pale/20 transition whitespace-nowrap active:scale-95">
+            Cerrar alimentación del día
+          </button>
+        </div>
+
+        <div id="meals-list" class="space-y-3"></div>
+      </section>
+
       <!-- 4. Hidratación (Apartado completo propio) -->
-      <section class="monolith-card p-5 sm:p-6 space-y-4">
+      <section class="monolith-card p-5  space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 id="hydration-title">Hidratación</h2>
@@ -692,7 +760,7 @@ License: GPL-2.0+
           <div id="water-bar" class="bar-fill h-full bg-gradient-to-r from-[#5B21B6] via-[#8B5CF6] to-[#C4B5FD] rounded-full" style="width: 0%"></div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+        <div class="grid grid-cols-2   gap-2">
           <button onclick="addHydration(150, 'Sorbo / Media taza')" class="p-2.5 bg-obsidian-deep/90 hover:bg-pneuma-deep/25 border border-gold-dim hover:border-pneuma-core/50 text-left active:scale-95 transition">
             <div class="text-[11px] font-semibold text-zinc-200 leading-tight">Sorbo / ½ taza</div>
             <div class="text-[11px] font-mono text-pneuma-glow mt-0.5">+150 ml</div>
@@ -733,7 +801,7 @@ License: GPL-2.0+
       </section>
 
       <!-- 5. Suplementos y Fermentos (Apartado completo propio) -->
-      <section class="monolith-card p-5 sm:p-6 space-y-3">
+      <section class="monolith-card p-5  space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2>Suplementos y Fermentos</h2>
@@ -745,38 +813,8 @@ License: GPL-2.0+
         <div id="supplements-list" class="flex flex-wrap gap-2"></div>
       </section>
 
-      <!-- 6. Registro de Ingestas del Día (Apartado completo propio) -->
-      <section class="monolith-card p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2>Registro de Ingestas</h2>
-            <p id="meals-count-subtitle" class="text-xs text-zinc-400">0 entradas registradas hoy</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="openModal('manual-meal-modal')" class="px-3 py-1.5 bg-obsidian-deep hover:bg-white/5 border border-gold-dim text-xs font-medium text-gold-pale active:scale-95 transition">
-              + Manual
-            </button>
-            <button onclick="requestResetDay()" id="btn-reset-day" class="px-3 py-1.5 bg-obsidian-deep hover:bg-rose-950/40 border border-white/10 text-xs font-medium text-zinc-400 hover:text-rose-300 active:scale-95 transition">
-              Reiniciar Día
-            </button>
-          </div>
-        </div>
-
-        <!-- Barra discreta de Cierre de Alimentación -->
-        <div id="closure-bar" class="p-3.5 bg-obsidian-deep/80 border border-gold-dim flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="text-xs text-zinc-300" id="closure-bar-text">
-            Anota tus comidas del día para habilitar el cierre de alimentación.
-          </div>
-          <button id="btn-toggle-closure" onclick="toggleFoodClosure()" class="px-3.5 py-1.5 text-xs font-semibold border border-gold-pale/45 bg-gold-pale/10 text-gold-pale hover:bg-gold-pale/20 transition whitespace-nowrap active:scale-95">
-            Cerrar alimentación del día
-          </button>
-        </div>
-
-        <div id="meals-list" class="space-y-3"></div>
-      </section>
-
       <!-- 7. Radar de Micronutrientes Interactivo (% IDR) (Desplegado por defecto y a ancho completo) -->
-      <details open class="monolith-card p-5 sm:p-6">
+      <details class="monolith-card p-5 ">
         <summary class="flex items-center justify-between gap-2 cursor-pointer select-none">
           <div>
             <h2>Radar de Micronutrientes (% IDR)</h2>
@@ -785,7 +823,7 @@ License: GPL-2.0+
           <span class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-obsidian-deep border border-gold-dim text-gold-pale/80 shrink-0">Plegar / Ver ▾</span>
         </summary>
 
-        <div id="micros-grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 items-start"></div>
+        <div id="micros-grid" class="mt-4 grid grid-cols-1   gap-3 items-start"></div>
 
         <div class="mt-5 p-3.5 bg-obsidian-deep/80 border border-gold-dim text-xs text-zinc-300 flex items-start gap-2.5">
           <span class="text-gold-pale text-sm leading-none mt-0.5">✦</span>
@@ -799,14 +837,14 @@ License: GPL-2.0+
     <div id="week-view" class="hidden space-y-5">
 
       <!-- 1. Balance frente a tu meta + Cobertura + Copiar Resumen para Xely -->
-      <section class="monolith-card p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+      <section class="monolith-card p-5  space-y-4">
+        <div class="flex flex-col   justify-between gap-3">
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1">
               <h2>Balance frente a tu meta</h2>
               <span id="week-status-badge" class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-pneuma-core/45 bg-pneuma-deep/25 text-pneuma-glow">Semana en curso</span>
             </div>
-            <p id="week-balance-headline" class="text-sm sm:text-base text-zinc-100 font-medium">Sin días cerrados comparables aún.</p>
+            <p id="week-balance-headline" class="text-sm  text-zinc-100 font-medium">Sin días cerrados comparables aún.</p>
             <p id="week-balance-subline" class="text-xs text-zinc-400 mt-1">Cierra la alimentación de cada día para incorporarlo al balance semanal.</p>
           </div>
 
@@ -816,11 +854,11 @@ License: GPL-2.0+
           </button>
         </div>
 
-        <div id="week-balance-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/5"></div>
+        <div id="week-balance-cards" class="grid grid-cols-1  gap-3 pt-2 border-t border-white/5"></div>
       </section>
 
       <!-- 2. Siete Barras (Lunes a Domingo) -->
-      <section class="monolith-card p-5 sm:p-6 space-y-4">
+      <section class="monolith-card p-5  space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3>Evolución Lunes a Domingo</h3>
@@ -833,20 +871,20 @@ License: GPL-2.0+
           </div>
         </div>
 
-        <div id="week-bars-grid" class="grid grid-cols-7 gap-2 sm:gap-3 pt-2"></div>
+        <div id="week-bars-grid" class="grid grid-cols-7 gap-2  pt-2"></div>
       </section>
 
       <!-- 3. Pilares y Regularidad (Ancho completo) -->
-      <section class="monolith-card p-5 sm:p-6 space-y-4">
+      <section class="monolith-card p-5  space-y-4">
         <div>
           <h3>Pilares y Regularidad</h3>
           <p class="text-xs text-zinc-400">Cada métrica usa su propio denominador real de días registrados</p>
         </div>
-        <div id="week-pillars-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="week-pillars-list" class="grid grid-cols-1  gap-3"></div>
       </section>
 
       <!-- 4. Brechas y Límites de Micronutrientes (Ancho completo) -->
-      <section class="monolith-card p-5 sm:p-6 space-y-4">
+      <section class="monolith-card p-5  space-y-4">
         <div>
           <h3>Brechas y Límites de Micronutrientes</h3>
           <p class="text-xs text-zinc-400">Solo se señalan recurrencias con al menos 3 días cerrados y cobertura completa de nutrientes</p>
@@ -860,7 +898,7 @@ License: GPL-2.0+
 
   <!-- ==================== MODAL: IMPORTAR REPORTE IA (JSON) ==================== -->
   <div id="import-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="monolith-card max-w-2xl w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4">
+    <div class="monolith-card max-w-2xl w-full p-5  max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-gold-dim pb-3">
         <div>
           <h3 id="import-modal-title">Sincronizar Reporte IA (JSON)</h3>
@@ -870,7 +908,7 @@ License: GPL-2.0+
       </div>
 
       <!-- Bloque de Conexión con Gem de Gemini -->
-      <div class="p-3.5 bg-obsidian-deep/90 border border-gold-pale/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="p-3.5 bg-obsidian-deep/90 border border-gold-pale/30 flex flex-col   justify-between gap-3">
         <div>
           <div class="text-xs font-semibold text-gold-pale">¿Usas tu propio Gem en Gemini?</div>
           <div class="text-[11px] text-zinc-400 mt-0.5">Copia el prompt maestro para que tu IA siempre responda en formato BioCore.</div>
@@ -881,7 +919,7 @@ License: GPL-2.0+
       </div>
 
       <!-- Precarga de Prueba -->
-      <div class="p-3.5 bg-pneuma-deep/20 border border-pneuma-core/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="p-3.5 bg-pneuma-deep/20 border border-pneuma-core/35 flex flex-col   justify-between gap-3">
         <div>
           <div class="text-xs font-semibold text-pneuma-glow">Reporte de ejemplo</div>
           <div class="text-[11px] text-zinc-300 mt-0.5">Matcha coco + Almuerzo Asiento/Tallarines + Té verde + 5 Rigochoc (1.182 kcal)</div>
@@ -966,7 +1004,7 @@ License: GPL-2.0+
 
   <!-- ==================== MODAL: PERFIL Y RESPALDO ==================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="monolith-card max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="monolith-card max-w-xl w-full p-5  space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gold-dim pb-3">
         <div>
           <h3>Perfil Biométrico y Respaldo</h3>
@@ -975,7 +1013,7 @@ License: GPL-2.0+
         <button onclick="closeModal('settings-modal')" class="p-1.5 text-zinc-400 hover:text-white">✕</button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div class="grid grid-cols-1  gap-3 text-xs">
         <div>
           <label class="block text-zinc-400 mb-1" for="cfg-name">Tu nombre (opcional)</label>
           <input type="text" id="cfg-name" placeholder="Ej. Palto, Anesska, Jocy" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
@@ -986,7 +1024,7 @@ License: GPL-2.0+
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+      <div class="grid grid-cols-2  gap-3 text-xs">
         <div>
           <label class="block text-zinc-400 mb-1" for="cfg-sex">Sexo biológico</label>
           <select id="cfg-sex" onchange="updateSettingsPreview()" class="w-full bg-obsidian-deep border border-gold-dim px-2.5 py-2 text-white focus:border-gold-pale focus:outline-none">
@@ -1008,7 +1046,7 @@ License: GPL-2.0+
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs items-end">
+      <div class="grid grid-cols-1  gap-3 text-xs items-end">
         <div>
           <label class="block text-zinc-400 mb-1" for="cfg-activity">Movimiento habitual fuera del entrenamiento</label>
           <select id="cfg-activity" onchange="updateSettingsPreview()" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
@@ -1075,14 +1113,14 @@ License: GPL-2.0+
 
   <!-- ==================== MODAL: ONBOARDING INICIAL (SOLO USUARIOS NUEVOS) ==================== -->
   <div id="onboarding-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="monolith-card max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="monolith-card max-w-lg w-full p-5  space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="border-b border-gold-dim pb-3">
         <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-gold-pale mb-1">EX-01 KAIRÉON · CONFIGURACIÓN INICIAL</p>
         <h3>Bienvenido a BioCore</h3>
         <p class="text-xs text-zinc-400">Configura tu perfil para estimar tus metas diarias. Puedes ajustarlas después. Todo se guarda de forma privada en tu dispositivo.</p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div class="grid grid-cols-1  gap-3 text-xs">
         <div>
           <label class="block text-zinc-400 mb-1" for="ob-name">Tu nombre (opcional)</label>
           <input type="text" id="ob-name" placeholder="Ej. Palto, Anesska, Jocy" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
@@ -1093,7 +1131,7 @@ License: GPL-2.0+
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+      <div class="grid grid-cols-2  gap-3 text-xs">
         <div>
           <label class="block text-zinc-400 mb-1" for="ob-sex">Sexo biológico</label>
           <select id="ob-sex" class="w-full bg-obsidian-deep border border-gold-dim px-2.5 py-2 text-white focus:border-gold-pale focus:outline-none">
@@ -1115,7 +1153,7 @@ License: GPL-2.0+
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div class="grid grid-cols-1  gap-3 text-xs">
         <div>
           <label class="block text-zinc-400 mb-1" for="ob-activity">Movimiento habitual fuera del entrenamiento</label>
           <select id="ob-activity" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
@@ -1141,7 +1179,7 @@ License: GPL-2.0+
         <span class="text-zinc-200">Vivo en clima seco / altura <span class="text-pneuma-glow font-mono">(+500 ml agua base)</span></span>
       </label>
 
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-gold-dim">
+      <div class="flex flex-col   justify-between gap-2 pt-3 border-t border-gold-dim">
         <button onclick="copyGemInstructions(document.getElementById('ob-ainame').value)" class="px-3.5 py-2 bg-obsidian-deep border border-gold-dim text-zinc-300 hover:text-gold-pale text-xs font-medium transition">
           ✦ Copiar prompt para mi Gem
         </button>
@@ -2686,7 +2724,7 @@ License: GPL-2.0+
         list.innerHTML = `
           <div class="border border-dashed border-gold-dim p-8 text-center space-y-2 bg-obsidian-deep/40">
             <div class="text-gold-pale text-xl">✦</div>
-            <div class="text-xs sm:text-sm font-medium text-zinc-300">Sin comidas registradas en esta fecha</div>
+            <div class="text-xs  font-medium text-zinc-300">Sin comidas registradas en esta fecha</div>
             <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">Pulsa "Importar de ${escapeText(aiName)}" o "+ Comida" para comenzar. Visitar esta fecha no la marca como registrada.</p>
           </div>
         `;
@@ -2699,12 +2737,12 @@ License: GPL-2.0+
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-[10px] font-mono px-2 py-0.5 bg-pneuma-deep/25 text-pneuma-glow border border-pneuma-core/30">${escapeText(m.time)}</span>
-                <h4 class="text-xs sm:text-sm font-semibold text-white leading-snug">${escapeText(m.name)}</h4>
+                <h4 class="text-xs  font-semibold text-white leading-snug">${escapeText(m.name)}</h4>
               </div>
               ${m.notes ? `<p class="text-[11px] text-zinc-400 mt-1">${escapeText(m.notes)}</p>` : ''}
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="font-mono text-xs sm:text-sm font-bold text-gold-pale">${Math.round(m.kcal)} kcal</span>
+              <span class="font-mono text-xs  font-bold text-gold-pale">${Math.round(m.kcal)} kcal</span>
               <button onclick="deleteMeal(${idx})" title="Eliminar entrada" class="text-zinc-500 hover:text-rose-400 p-1 transition">✕</button>
             </div>
           </div>
@@ -3040,7 +3078,7 @@ License: GPL-2.0+
         gapsHTML += `
           <div class="space-y-2">
             <div class="text-[11px] uppercase tracking-wider text-gold-pale font-semibold">Por debajo de la referencia en varios días</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="grid grid-cols-1  gap-2">
               ${w.recurrentLow.map(m => `
                 <div class="monolith-subcard p-3 flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 text-xs text-zinc-200">
@@ -3083,7 +3121,7 @@ License: GPL-2.0+
         gapsHTML += `
           <div class="space-y-2 pt-2 border-t border-white/5">
             <div class="text-[11px] uppercase tracking-wider text-pneuma-glow font-semibold">Control de Límites</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="grid grid-cols-1  gap-2">
               ${limitItems.map(item => `
                 <div class="monolith-subcard p-3 text-xs space-y-1">
                   <div class="flex justify-between">
