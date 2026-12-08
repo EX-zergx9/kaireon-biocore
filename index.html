@@ -343,7 +343,7 @@
           EX-01 KAIRÉON
         </p>
         <h1>BioCore</h1>
-        <p class="kai-deck">Núcleo de alimentación y telemetría biológica</p>
+        <p id="kai-deck-subtitle" class="kai-deck">Núcleo de alimentación y telemetría biológica</p>
       </div>
     </div>
 
@@ -378,11 +378,11 @@
         <button class="quick-meal" onclick="openModal('manual-meal-modal')">+ Comida</button>
         <button onclick="openModal('import-modal')" class="flex items-center gap-1.5 px-3.5 py-2 font-bold text-xs sm:text-sm hover:brightness-110 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span class="whitespace-nowrap">Importar de Xely</span>
+          <span id="btn-import-label" class="whitespace-nowrap">Importar de Xely</span>
         </button>
         <button onclick="openModal('settings-modal')" title="Perfil y Respaldo" class="flex items-center gap-1.5 px-3 py-2 bg-obsidian-abyss border border-gold-dim text-gold-pale hover:border-gold-pale/60 active:scale-95 transition text-xs font-medium">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-          <span class="hidden md:inline">Respaldo</span>
+          <span class="hidden md:inline">Perfil y Respaldo</span>
         </button>
       </div>
     </div>
@@ -390,6 +390,20 @@
 
   <!-- ==================== CONTENIDO PRINCIPAL (COLUMNA ÚNICA COMPLETA EN PC Y MÓVIL) ==================== -->
   <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Recordatorio discreto de respaldo (solo visible si hay >=3 días sin respaldar en 7+ días) -->
+    <div id="backup-reminder-banner" class="hidden p-3.5 bg-obsidian-abyss border border-gold-pale/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+      <div class="flex items-center gap-2 text-zinc-300">
+        <span class="text-gold-pale">✦</span>
+        <span id="backup-reminder-text">Tus datos viven solo en este dispositivo. Guarda una copia en 1 toque.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="exportBackup()" class="px-3 py-1.5 bg-gold-pale/15 hover:bg-gold-pale/25 border border-gold-pale/45 text-gold-pale font-semibold transition">
+          ⬇ Respaldar ahora
+        </button>
+        <button onclick="dismissBackupReminder()" class="px-2 py-1.5 text-zinc-500 hover:text-zinc-300 transition" title="Recordar más tarde">✕</button>
+      </div>
+    </div>
 
     <!-- ==================== VISTA 1: DÍA ==================== -->
     <div id="day-view" class="space-y-5">
@@ -411,12 +425,12 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-3 sm:pt-0 border-gold-dim">
-          <span id="profile-summary-strip" class="text-xs font-mono text-zinc-400">37a · 1.73m · 79kg · Calama</span>
+          <button onclick="openModal('settings-modal')" id="profile-summary-strip" title="Editar perfil biométrico" class="text-xs font-mono text-zinc-400 hover:text-gold-pale transition text-left">37a · 1.73m · 79kg</button>
           <span id="header-goal-badge" class="sr-only"></span>
           <select aria-label="Objetivo nutricional" id="goal-selector" onchange="changeGoal(this.value)" class="bg-obsidian-abyss border border-gold-dim text-xs font-medium text-gold-pale px-3 py-2 focus:outline-none focus:border-gold-pale cursor-pointer">
-            <option value="recomp">Recomposición (2.200 kcal)</option>
-            <option value="maint">Mantenimiento (2.500 kcal)</option>
-            <option value="surplus">Superávit Limpio (2.750 kcal)</option>
+            <option value="recomp">Recomposición</option>
+            <option value="maint">Mantenimiento</option>
+            <option value="surplus">Superávit Limpio</option>
           </select>
         </div>
       </section>
@@ -513,7 +527,7 @@
                 <div>
                   <div class="flex justify-between text-[11px] mb-1">
                     <span class="text-zinc-300 font-medium">Fibra</span>
-                    <span class="font-mono text-zinc-400"><strong id="fiber-val" class="text-gold-pale">0</strong>/32g</span>
+                    <span class="font-mono text-zinc-400"><strong id="fiber-val" class="text-gold-pale">0</strong>/<span id="fiber-target">32</span>g</span>
                   </div>
                   <div class="w-full h-1.5 bg-obsidian-deep rounded-full overflow-hidden border border-white/5">
                     <div id="fiber-bar" class="bar-fill h-full bg-gradient-to-r from-[#C5A059] to-[#DFC486] rounded-full" style="width: 0%"></div>
@@ -545,26 +559,29 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button onclick="selectPresetExercise('Descanso', 0)" data-ex="Descanso" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Descanso</button>
-            <button onclick="selectPresetExercise('Caminata 45m', 180)" data-ex="Caminata 45m" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Caminata (+180)</button>
-            <button onclick="selectPresetExercise('HIIT Barra Romana', 350)" data-ex="HIIT Barra Romana" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">HIIT Barra (+350)</button>
-            <button onclick="selectPresetExercise('Trote 40m', 420)" data-ex="Trote 40m" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Trote (+420)</button>
+            <button onclick="selectPresetExercise('Caminata', 180)" data-ex="Caminata" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Caminata (+180)</button>
+            <button onclick="selectPresetExercise('Fuerza / Gym', 280)" data-ex="Fuerza / Gym" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Fuerza / Gym (+280)</button>
+            <button onclick="selectPresetExercise('Cardio / Trote', 400)" data-ex="Cardio / Trote" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Cardio / Trote (+400)</button>
           </div>
 
-          <div class="flex items-center gap-2">
-            <input type="number" id="custom-ex-kcal" placeholder="Gasto personalizado (kcal)" class="flex-1 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-pneuma-core">
-            <button onclick="applyCustomExercise()" class="px-3.5 py-1.5 bg-obsidian-deep hover:bg-pneuma-deep/30 border border-gold-dim text-gold-pale text-xs font-semibold active:scale-95 transition">
-              Aplicar
-            </button>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input type="text" id="custom-ex-name" placeholder="Actividad opcional (ej. HIIT Barra, Pilates, Bici)" class="flex-1 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white focus:outline-none focus:border-pneuma-core">
+            <div class="flex items-center gap-2">
+              <input type="number" id="custom-ex-kcal" placeholder="kcal (ej. 350)" class="w-32 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-pneuma-core">
+              <button onclick="applyCustomExercise()" class="px-3.5 py-1.5 bg-obsidian-deep hover:bg-pneuma-deep/30 border border-gold-dim text-gold-pale text-xs font-semibold active:scale-95 transition">
+                Aplicar
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 4. Hidratación · Calama (Apartado completo propio) -->
+      <!-- 4. Hidratación (Apartado completo propio) -->
       <section class="monolith-card p-5 sm:p-6 space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2>Hidratación · Calama</h2>
-            <p id="water-subtitle" class="text-xs text-zinc-400">Meta base clima seco: 2.500 ml</p>
+            <h2 id="hydration-title">Hidratación</h2>
+            <p id="water-subtitle" class="text-xs text-zinc-400">Meta base diaria: 2.500 ml</p>
           </div>
           <div class="text-right font-mono">
             <span id="water-current" class="text-xl font-bold text-pneuma-glow">0</span>
@@ -621,7 +638,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2>Suplementos y Fermentos</h2>
-            <p class="text-xs text-zinc-400">Sincronizados automáticamente vía reporte de Xely</p>
+            <p id="supplements-subtitle" class="text-xs text-zinc-400">Sincronizados automáticamente vía reporte de IA</p>
           </div>
           <span id="supplements-count" class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-obsidian-deep border border-gold-dim text-zinc-400">0 activos</span>
         </div>
@@ -696,7 +713,7 @@
 
           <button onclick="copyWeeklySummaryForXely()" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-obsidian-deep hover:bg-pneuma-deep/30 border border-gold-pale/45 text-gold-pale text-xs font-semibold whitespace-nowrap active:scale-95 transition shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-            <span>Copiar resumen para Xely</span>
+            <span id="btn-copy-summary-label">Copiar resumen para Xely</span>
           </button>
         </div>
 
@@ -732,8 +749,8 @@
       <!-- 4. Brechas y Límites de Micronutrientes (Ancho completo) -->
       <section class="monolith-card p-5 sm:p-6 space-y-4">
         <div>
-          <h3>Brechas y Límites</h3>
-          <p class="text-xs text-zinc-400">Recurrencias en nutrientes (requiere ≥3 días cerrados con cobertura completa) y alertas de límite</p>
+          <h3>Brechas y Límites de Micronutrientes</h3>
+          <p class="text-xs text-zinc-400">Solo se señalan recurrencias con al menos 3 días cerrados y cobertura completa de nutrientes</p>
         </div>
         <div id="week-micros-gaps" class="space-y-3"></div>
       </section>
@@ -742,19 +759,30 @@
 
   </main>
 
-  <!-- ==================== MODAL: IMPORTAR REPORTE XELY (JSON) ==================== -->
+  <!-- ==================== MODAL: IMPORTAR REPORTE IA (JSON) ==================== -->
   <div id="import-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="monolith-card max-w-2xl w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-gold-dim pb-3">
         <div>
-          <h3>Sincronizar Reporte Xely (JSON)</h3>
+          <h3 id="import-modal-title">Sincronizar Reporte IA (JSON)</h3>
           <p class="text-xs text-zinc-400">Pega el bloque estructurado de tus comidas, bebidas, suplementos y micronutrientes</p>
         </div>
         <button onclick="closeModal('import-modal')" class="p-2 text-zinc-400 hover:text-white hover:bg-white/5">✕</button>
       </div>
 
+      <!-- Bloque de Conexión con Gem de Gemini -->
+      <div class="p-3.5 bg-obsidian-deep/90 border border-gold-pale/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-semibold text-gold-pale">¿Usas tu propio Gem en Gemini?</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">Copia el prompt maestro para que tu IA siempre responda en formato BioCore.</div>
+        </div>
+        <button onclick="copyGemInstructions()" class="px-3.5 py-2 bg-gold-pale/15 hover:bg-gold-pale/25 border border-gold-pale/45 text-gold-pale font-semibold text-xs whitespace-nowrap active:scale-95 transition">
+          ✦ Copiar instrucciones para mi Gem
+        </button>
+      </div>
+
       <!-- Precarga de Prueba -->
-      <div class="p-4 bg-pneuma-deep/20 border border-pneuma-core/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="p-3.5 bg-pneuma-deep/20 border border-pneuma-core/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="text-xs font-semibold text-pneuma-glow">Reporte de ejemplo</div>
           <div class="text-[11px] text-zinc-300 mt-0.5">Matcha coco + Almuerzo Asiento/Tallarines + Té verde + 5 Rigochoc (1.182 kcal)</div>
@@ -838,42 +866,102 @@
 
   <!-- ==================== MODAL: PERFIL Y RESPALDO ==================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="monolith-card max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="monolith-card max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gold-dim pb-3">
-        <h3>Perfil Biométrico y Respaldo</h3>
+        <div>
+          <h3>Perfil Biométrico y Respaldo</h3>
+          <p class="text-xs text-zinc-400">Calcula tus metas reales (Mifflin-St Jeor) y protege tu historial</p>
+        </div>
         <button onclick="closeModal('settings-modal')" class="p-1.5 text-zinc-400 hover:text-white">✕</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
-          <label class="block text-zinc-400 mb-1">Edad (años)</label>
-          <input type="number" id="cfg-age" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+          <label class="block text-zinc-400 mb-1">Tu nombre (opcional)</label>
+          <input type="text" id="cfg-name" placeholder="Ej. Palto, Anesska, Jocy" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
         </div>
         <div>
-          <label class="block text-zinc-400 mb-1">Estatura (cm)</label>
-          <input type="number" id="cfg-height" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
-        </div>
-        <div>
-          <label class="block text-zinc-400 mb-1">Peso (kg)</label>
-          <input type="number" step="0.1" id="cfg-weight" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
-        </div>
-        <div>
-          <label class="block text-zinc-400 mb-1">Agua Base (ml)</label>
-          <input type="number" step="100" id="cfg-water" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+          <label class="block text-zinc-400 mb-1">Nombre de tu IA</label>
+          <input type="text" id="cfg-ainame" placeholder="Gemini" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
         </div>
       </div>
 
-      <div class="pt-3 border-t border-gold-dim space-y-2">
-        <div class="text-xs font-semibold text-gold-pale">Sincronización Móvil ↔ Escritorio</div>
-        <p class="text-[11px] text-zinc-400">Exporta o importa tu historial completo en formato .json para mover tus registros entre dispositivos.</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label class="block text-zinc-400 mb-1">Sexo biológico</label>
+          <select id="cfg-sex" onchange="updateSettingsPreview()" class="w-full bg-obsidian-deep border border-gold-dim px-2.5 py-2 text-white focus:border-gold-pale focus:outline-none">
+            <option value="male">Hombre</option>
+            <option value="female">Mujer</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Edad (años)</label>
+          <input type="number" id="cfg-age" oninput="updateSettingsPreview()" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Estatura (cm)</label>
+          <input type="number" id="cfg-height" oninput="updateSettingsPreview()" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Peso (kg)</label>
+          <input type="number" step="0.1" id="cfg-weight" oninput="updateSettingsPreview()" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs items-end">
+        <div>
+          <label class="block text-zinc-400 mb-1">Actividad base diaria</label>
+          <select id="cfg-activity" onchange="updateSettingsPreview()" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
+            <option value="sedentary">Sedentario (oficina, poco movimiento)</option>
+            <option value="light">Ligero (1–3 días actividad/sem)</option>
+            <option value="moderate">Moderado (3–5 días actividad/sem)</option>
+            <option value="active">Activo (6–7 días o trabajo físico)</option>
+          </select>
+        </div>
+        <label class="flex items-center gap-2.5 p-2.5 bg-obsidian-deep border border-gold-dim cursor-pointer select-none">
+          <input type="checkbox" id="cfg-dryclimate" onchange="updateSettingsPreview()" class="accent-[#8B5CF6] w-4 h-4">
+          <span class="text-zinc-200">Clima seco / altura <span class="text-pneuma-glow font-mono">(+500 ml agua)</span></span>
+        </label>
+      </div>
+
+      <!-- Vista Previa en Vivo de Metas Calculadas -->
+      <div id="cfg-live-preview" class="p-3.5 bg-obsidian-deep/90 border border-pneuma-core/35 text-xs space-y-1.5">
+        <!-- Renderizado dinámico -->
+      </div>
+
+      <!-- Ajuste Manual Opcional (Nutricionista) -->
+      <details class="bg-obsidian-deep/60 border border-white/10 p-3 text-xs">
+        <summary class="cursor-pointer text-zinc-300 font-medium select-none">Ajuste manual opcional (si sigues pauta de nutricionista) ▾</summary>
+        <div class="grid grid-cols-2 gap-3 mt-3">
+          <div>
+            <label class="block text-zinc-400 mb-1">Calorías base fijas (opcional)</label>
+            <input type="number" id="cfg-manual-kcal" oninput="updateSettingsPreview()" placeholder="Automático" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">Proteína fija en g (opcional)</label>
+            <input type="number" id="cfg-manual-prot" oninput="updateSettingsPreview()" placeholder="Automático" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+          </div>
+        </div>
+      </details>
+
+      <!-- Respaldo y Gem -->
+      <div class="pt-3 border-t border-gold-dim space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-semibold text-gold-pale">Respaldo y Portabilidad (JSON Abierto v2)</div>
+          <span id="cfg-backup-status" class="text-[10px] font-mono text-zinc-400">Sin respaldo aún</span>
+        </div>
+        <p class="text-[11px] text-zinc-400">Tus datos se guardan solo en este navegador. Exporta un archivo liviano para guardar en Google Drive o mover tu historial a otro dispositivo.</p>
         <div class="flex flex-wrap gap-2 pt-1">
-          <button onclick="exportBackup()" class="px-4 py-2 bg-obsidian-deep hover:bg-white/5 border border-gold-dim text-gold-pale text-xs font-medium transition">
+          <button onclick="exportBackup()" class="px-3.5 py-2 bg-obsidian-deep hover:bg-white/5 border border-gold-dim text-gold-pale text-xs font-medium transition">
             ⬇ Exportar Respaldo (.json)
           </button>
-          <label class="px-4 py-2 bg-pneuma-deep/25 hover:bg-pneuma-deep/40 border border-pneuma-core/40 text-pneuma-glow text-xs font-medium cursor-pointer transition">
+          <label class="px-3.5 py-2 bg-pneuma-deep/25 hover:bg-pneuma-deep/40 border border-pneuma-core/40 text-pneuma-glow text-xs font-medium cursor-pointer transition">
             ⬆ Importar Respaldo (.json)
             <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
           </label>
+          <button onclick="copyGemInstructions()" class="px-3.5 py-2 bg-obsidian-deep hover:bg-white/5 border border-gold-pale/35 text-zinc-200 text-xs font-medium transition">
+            ✦ Prompt para mi Gem
+          </button>
         </div>
       </div>
 
@@ -884,13 +972,97 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: ONBOARDING INICIAL (SOLO USUARIOS NUEVOS) ==================== -->
+  <div id="onboarding-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="monolith-card max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="border-b border-gold-dim pb-3">
+        <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-gold-pale mb-1">EX-01 KAIRÉON · CONFIGURACIÓN INICIAL</p>
+        <h3>Bienvenido a BioCore</h3>
+        <p class="text-xs text-zinc-400">Ajusta tus datos en 30 segundos para calcular tus calorías, macros y micronutrientes reales. Todo se guarda de forma privada en tu dispositivo.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block text-zinc-400 mb-1">Tu nombre (opcional)</label>
+          <input type="text" id="ob-name" placeholder="Ej. Palto, Anesska, Jocy" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Nombre de tu IA</label>
+          <input type="text" id="ob-ainame" value="Gemini" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label class="block text-zinc-400 mb-1">Sexo biológico</label>
+          <select id="ob-sex" class="w-full bg-obsidian-deep border border-gold-dim px-2.5 py-2 text-white focus:border-gold-pale focus:outline-none">
+            <option value="male">Hombre</option>
+            <option value="female">Mujer</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Edad</label>
+          <input type="number" id="ob-age" value="30" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Estatura (cm)</label>
+          <input type="number" id="ob-height" value="170" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Peso (kg)</label>
+          <input type="number" step="0.1" id="ob-weight" value="70" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block text-zinc-400 mb-1">Actividad base diaria</label>
+          <select id="ob-activity" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
+            <option value="sedentary">Sedentario (oficina)</option>
+            <option value="light" selected>Ligero (1–3 días/sem)</option>
+            <option value="moderate">Moderado (3–5 días/sem)</option>
+            <option value="active">Activo (6–7 días/sem)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Objetivo inicial</label>
+          <select id="ob-goal" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-gold-pale focus:border-gold-pale focus:outline-none">
+            <option value="recomp" selected>Déficit / Recomposición (-12%)</option>
+            <option value="maint">Mantenimiento</option>
+            <option value="surplus">Superávit Limpio (+10%)</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="flex items-center gap-2.5 p-2.5 bg-obsidian-deep border border-gold-dim cursor-pointer select-none text-xs">
+        <input type="checkbox" id="ob-dryclimate" class="accent-[#8B5CF6] w-4 h-4">
+        <span class="text-zinc-200">Vivo en clima seco / altura <span class="text-pneuma-glow font-mono">(+500 ml agua base)</span></span>
+      </label>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-gold-dim">
+        <button onclick="copyGemInstructions(document.getElementById('ob-ainame').value)" class="px-3.5 py-2 bg-obsidian-deep border border-gold-dim text-zinc-300 hover:text-gold-pale text-xs font-medium transition">
+          ✦ Copiar prompt para mi Gem
+        </button>
+        <button onclick="saveOnboarding()" class="px-5 py-2.5 bg-gold-pale text-[#060609] font-bold text-xs active:scale-95 transition">
+          Comenzar en BioCore
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT CORE ==================== -->
   <script>
-    // 1. CONFIGURACIÓN DE OBJETIVOS Y 16 MICRONUTRIENTES
-    const GOALS = {
-      recomp:  { label: 'Recomposición',    kcal: 2200, protein: 155, carbs: 215, fat: 75 },
-      maint:   { label: 'Mantenimiento',    kcal: 2500, protein: 155, carbs: 270, fat: 85 },
-      surplus: { label: 'Superávit Limpio', kcal: 2750, protein: 160, carbs: 320, fat: 90 }
+    // 1. CONFIGURACIÓN BIOMÉTRICA Y 16 MICRONUTRIENTES ADAPTABLES POR SEXO
+    const ACTIVITY_FACTORS = {
+      sedentary: { label: 'Sedentario', factor: 1.2 },
+      light:     { label: 'Ligero',     factor: 1.375 },
+      moderate:  { label: 'Moderado',   factor: 1.55 },
+      active:    { label: 'Activo',     factor: 1.725 }
+    };
+
+    const SEX_MICRO_OVERRIDES = {
+      male:   { hierro: 8,  magnesio: 420, potasio: 3400, zinc: 11, omega3: 1.6, colina: 550, vitA: 900, vitC: 90, vitK: 120 },
+      female: { hierro: 18, magnesio: 320, potasio: 2600, zinc: 8,  omega3: 1.1, colina: 425, vitA: 700, vitC: 75, vitK: 90 }
     };
 
     const MICRO_CONFIG = [
@@ -1012,15 +1184,74 @@
     const MONTH_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     const DAY_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
+    function getMicroConfigForSex(sex = 'male') {
+      const overrides = SEX_MICRO_OVERRIDES[sex === 'female' ? 'female' : 'male'];
+      return MICRO_CONFIG.map(m => ({
+        ...m,
+        rda: overrides[m.key] !== undefined ? overrides[m.key] : m.rda
+      }));
+    }
+
+    function getFiberTargetForSex(sex = 'male') {
+      return sex === 'female' ? 25 : 32;
+    }
+
+    function calculateBiometricGoals(profile) {
+      const sex = profile.sex === 'female' ? 'female' : 'male';
+      const weight = Number(profile.weight) || 75;
+      const height = Number(profile.height) || 170;
+      const age = Number(profile.age) || 30;
+      const actKey = ACTIVITY_FACTORS[profile.activityLevel] ? profile.activityLevel : 'moderate';
+      const factor = ACTIVITY_FACTORS[actKey].factor;
+
+      const bmr = (10 * weight) + (6.25 * height) - (5 * age) + (sex === 'male' ? 5 : -161);
+      const tdee = Math.round(bmr * factor);
+
+      const baseWater = (Math.round((weight * 35) / 50) * 50) + (profile.dryClimate ? 500 : 0);
+      const fatGrams = Math.round(weight * 0.85);
+      const manualKcal = profile.manualKcal && Number(profile.manualKcal) > 0 ? Math.round(Number(profile.manualKcal)) : null;
+      const manualProt = profile.manualProtein && Number(profile.manualProtein) > 0 ? Math.round(Number(profile.manualProtein)) : null;
+
+      function buildGoal(label, kcalMult, protPerKg) {
+        const kcal = manualKcal || Math.round((tdee * kcalMult) / 10) * 10;
+        const protein = manualProt || Math.round(weight * protPerKg);
+        const carbs = Math.max(0, Math.round((kcal - (protein * 4) - (fatGrams * 9)) / 4));
+        return { label, kcal, protein, carbs, fat: fatGrams };
+      }
+
+      return {
+        bmr: Math.round(bmr),
+        tdee,
+        baseWater,
+        fiber: getFiberTargetForSex(sex),
+        goals: {
+          recomp:  buildGoal('Recomposición',    0.88, 2.0),
+          maint:   buildGoal('Mantenimiento',    1.00, 1.8),
+          surplus: buildGoal('Superávit Limpio', 1.10, 1.8)
+        }
+      };
+    }
+
     let appState = {
+      schemaVersion: 2,
+      lastBackupAt: null,
+      backupReminderDismissedAt: null,
+      weightLog: [],
       profile: {
+        name: '',
+        aiName: 'Gemini',
+        sex: 'male',
         age: 37,
         height: 173,
         weight: 79,
-        baseWater: 2500,
+        activityLevel: 'moderate',
+        dryClimate: false,
+        manualKcal: null,
+        manualProtein: null,
         goal: 'recomp',
         fastingMode: '20:4',
-        isFasting: true
+        isFasting: true,
+        onboarded: false
       },
       days: {}
     };
@@ -1031,7 +1262,10 @@
     let importReplaceConfirmPending = false;
     let expandedMicroKey = null;
 
-    // 2. UTILIDADES DE FECHA Y SNAPSHOT HISTÓRICO
+    function getAiName() {
+      return (appState.profile && appState.profile.aiName && appState.profile.aiName.trim()) || 'Gemini';
+    }
+
     function getLocalISODate(dateObj) {
       const offset = dateObj.getTimezoneOffset();
       const local = new Date(dateObj.getTime() - (offset * 60 * 1000));
@@ -1082,7 +1316,8 @@
 
     function createCurrentSnapshot() {
       const p = appState.profile;
-      const g = GOALS[p.goal] || GOALS.recomp;
+      const bio = calculateBiometricGoals(p);
+      const g = bio.goals[p.goal] || bio.goals.recomp;
       return {
         goalKey: p.goal,
         goalLabel: g.label,
@@ -1090,7 +1325,7 @@
         protein: g.protein,
         carbs: g.carbs,
         fat: g.fat,
-        baseWater: p.baseWater || 2500
+        baseWater: bio.baseWater
       };
     }
 
@@ -1115,48 +1350,80 @@
       };
     }
 
-    // Lectura pura (visitar una fecha NO crea ni guarda un registro)
-    function getDayForRead(dateStr) {
-      const raw = appState.days[dateStr];
-      if (!raw) return null;
-      return normalizeLegacyDay(raw);
-    }
+    function normalizeLegacyDay(day) {
+      if (!day || typeof day !== 'object') return createEmptyDay(false);
 
-    function normalizeLegacyDay(d) {
-      if (!Array.isArray(d.meals)) d.meals = [];
-      if (!Array.isArray(d.hydrationLog)) d.hydrationLog = [];
-      if (!Array.isArray(d.supplements)) d.supplements = [];
-      if (d.foodClosed === undefined) {
-        d.foodClosed = false;
-        if (d.meals.length > 0) d.legacyNoClosure = true;
-      }
-      if (!d.micros || typeof d.micros !== 'object') {
-        d.micros = buildEmptyMicros();
+      if (!Array.isArray(day.meals)) day.meals = [];
+      if (!Array.isArray(day.hydrationLog)) day.hydrationLog = [];
+      if (!Array.isArray(day.supplements)) day.supplements = [];
+      day.water = Math.max(0, Number(day.water) || 0);
+
+      // Normalizar estado de cierre en registros antiguos
+      if (day.foodClosed === undefined) {
+        day.foodClosed = false;
+        day.legacyNoClosure = day.meals.length > 0;
       } else {
+        day.foodClosed = Boolean(day.foodClosed);
+        day.legacyNoClosure = Boolean(day.legacyNoClosure && !day.foodClosed && day.meals.length > 0);
+      }
+
+      // Normalizar actividad física (Descanso solo cuenta si se marcó explícitamente)
+      if (day.exercise && typeof day.exercise === 'object') {
+        const kcal = Math.max(0, Number(day.exercise.kcal) || 0);
+        if (day.exercise.explicit === undefined) {
+          day.exercise = kcal > 0
+            ? { name: day.exercise.name || 'Actividad', kcal, explicit: true }
+            : null;
+        } else {
+          day.exercise = {
+            name: day.exercise.name || (kcal === 0 ? 'Descanso' : 'Actividad'),
+            kcal,
+            explicit: Boolean(day.exercise.explicit)
+          };
+        }
+      } else {
+        day.exercise = null;
+      }
+
+      // Normalizar micronutrientes (null = sin dato, 0 = cero explícito)
+      const normalizedMicros = buildEmptyMicros();
+      let hasAnyMicro = false;
+      if (day.micros && typeof day.micros === 'object') {
         ALL_MICRO_KEYS.forEach(k => {
-          if (d.micros[k] === undefined) d.micros[k] = null;
+          const v = day.micros[k];
+          if (v !== null && v !== undefined && v !== '') {
+            const num = Number(v);
+            if (!isNaN(num)) {
+              normalizedMicros[k] = num;
+              hasAnyMicro = true;
+            }
+          }
         });
       }
-      if (!d.microsCoverage) {
-        const hasAnyMicro = ALL_MICRO_KEYS.some(k => d.micros[k] !== null && d.micros[k] > 0);
-        d.microsCoverage = hasAnyMicro ? 'partial' : 'none';
+      day.micros = normalizedMicros;
+
+      if (!day.microsCoverage || !['none', 'partial', 'complete'].includes(day.microsCoverage)) {
+        day.microsCoverage = hasAnyMicro ? 'partial' : 'none';
       }
-      if (d.exercise && d.exercise.name === 'Descanso' && !d.exercise.explicit && d.exercise.kcal === 0) {
-        d.exercise = null;
+
+      if (day.targetsSnapshot === undefined) {
+        day.targetsSnapshot = null;
       }
-      if (d.targetsSnapshot === undefined) {
-        d.targetsSnapshot = null;
-      }
-      return d;
+
+      return day;
     }
 
-    // Solo al escribir datos reales en una fecha se materializa el registro
+    function getDayForRead(dateStr) {
+      if (!appState.days[dateStr]) return null;
+      return normalizeLegacyDay(appState.days[dateStr]);
+    }
+
     function getOrCreateDayForWrite(dateStr) {
       if (!appState.days[dateStr]) {
         appState.days[dateStr] = createEmptyDay(true);
       } else {
         normalizeLegacyDay(appState.days[dateStr]);
-        if (!appState.days[dateStr].targetsSnapshot) {
+        if (!appState.days[dateStr].targetsSnapshot && !appState.days[dateStr].legacyNoClosure) {
           appState.days[dateStr].targetsSnapshot = createCurrentSnapshot();
         }
       }
@@ -1167,30 +1434,98 @@
       if (day && day.targetsSnapshot) {
         return { ...day.targetsSnapshot, isHistoricalUnknown: false };
       }
-      const fallback = createCurrentSnapshot();
-      const isHistoricalUnknown = Boolean(day && day.meals && day.meals.length > 0 && !day.targetsSnapshot);
-      return { ...fallback, isHistoricalUnknown };
+      const bio = calculateBiometricGoals(appState.profile);
+      const g = bio.goals[appState.profile.goal] || bio.goals.recomp;
+      const isHistoricalUnknown = Boolean(day && (day.meals.length > 0 || day.legacyNoClosure));
+      return {
+        goalKey: appState.profile.goal,
+        goalLabel: g.label,
+        kcal: g.kcal,
+        protein: g.protein,
+        carbs: g.carbs,
+        fat: g.fat,
+        baseWater: bio.baseWater,
+        isHistoricalUnknown
+      };
     }
 
-    // 3. INICIALIZACIÓN Y STORAGE
+    // 3. INICIALIZACIÓN, MIGRACIÓN AUTOMÁTICA (v1 → v2) Y STORAGE
+    function migrateState(parsed) {
+      const isLegacyV1 = !parsed.schemaVersion || parsed.schemaVersion < 2;
+      const p = parsed.profile || {};
+      const migratedProfile = {
+        name: p.name || '',
+        aiName: p.aiName || (isLegacyV1 ? 'Xely' : 'Gemini'),
+        sex: p.sex === 'female' ? 'female' : 'male',
+        age: Number(p.age) || 37,
+        height: Number(p.height) || 173,
+        weight: Number(p.weight) || 79,
+        activityLevel: ACTIVITY_FACTORS[p.activityLevel] ? p.activityLevel : 'moderate',
+        dryClimate: p.dryClimate !== undefined ? Boolean(p.dryClimate) : isLegacyV1,
+        manualKcal: p.manualKcal ? Number(p.manualKcal) : null,
+        manualProtein: p.manualProtein ? Number(p.manualProtein) : null,
+        goal: p.goal || 'recomp',
+        fastingMode: p.fastingMode || '20:4',
+        isFasting: p.isFasting !== undefined ? Boolean(p.isFasting) : true,
+        onboarded: p.onboarded !== undefined ? Boolean(p.onboarded) : true
+      };
+
+      const days = parsed.days || {};
+      Object.keys(days).forEach(k => normalizeLegacyDay(days[k]));
+
+      return {
+        schemaVersion: 2,
+        lastBackupAt: parsed.lastBackupAt || null,
+        backupReminderDismissedAt: parsed.backupReminderDismissedAt || null,
+        weightLog: Array.isArray(parsed.weightLog) ? parsed.weightLog : [],
+        profile: migratedProfile,
+        days
+      };
+    }
+
     function init() {
       const saved = localStorage.getItem('kaireon_biocore_v1');
+      let shouldOnboard = false;
+
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          appState = {
-            ...appState,
-            ...parsed,
-            profile: { ...appState.profile, ...(parsed.profile || {}) },
-            days: parsed.days || {}
-          };
-          Object.keys(appState.days).forEach(k => normalizeLegacyDay(appState.days[k]));
+          appState = migrateState(parsed);
+          saveState();
+          shouldOnboard = !appState.profile.onboarded;
         } catch (e) {
           console.error('Error leyendo storage:', e);
         }
+      } else {
+        // Usuario completamente nuevo (Palto, Anesska, Jocy, etc.)
+        shouldOnboard = true;
       }
+
       document.getElementById('date-picker').value = currentDate;
       renderAll();
+
+      if (shouldOnboard) {
+        openModal('onboarding-modal');
+      }
+    }
+
+    function saveOnboarding() {
+      const p = appState.profile;
+      p.name = document.getElementById('ob-name').value.trim();
+      p.aiName = document.getElementById('ob-ainame').value.trim() || 'Gemini';
+      p.sex = document.getElementById('ob-sex').value === 'female' ? 'female' : 'male';
+      p.age = parseInt(document.getElementById('ob-age').value, 10) || 30;
+      p.height = parseInt(document.getElementById('ob-height').value, 10) || 170;
+      p.weight = parseFloat(document.getElementById('ob-weight').value) || 70;
+      p.activityLevel = document.getElementById('ob-activity').value || 'light';
+      p.goal = document.getElementById('ob-goal').value || 'recomp';
+      p.dryClimate = document.getElementById('ob-dryclimate').checked;
+      p.onboarded = true;
+
+      saveState();
+      closeModal('onboarding-modal');
+      renderAll();
+      showToast(p.name ? `Perfil configurado para ${p.name}` : 'Perfil biométrico configurado', 'gold');
     }
 
     function saveState() {
@@ -1247,7 +1582,8 @@
       }
       saveState();
       renderAll();
-      showToast(`Perfil actualizado a ${GOALS[goalKey].label}`, 'gold');
+      const bio = calculateBiometricGoals(appState.profile);
+      showToast(`Perfil actualizado a ${bio.goals[goalKey].label}`, 'gold');
     }
 
     function setFastingMode(mode) {
@@ -1347,19 +1683,22 @@
 
     function applyCustomExercise() {
       const kcal = parseInt(document.getElementById('custom-ex-kcal').value, 10);
+      const customName = (document.getElementById('custom-ex-name').value || '').trim();
       if (isNaN(kcal) || kcal < 0) {
         showToast('Ingresa un número válido de calorías', 'rose');
         return;
       }
       const day = getOrCreateDayForWrite(currentDate);
       day.exercise = {
-        name: kcal === 0 ? 'Descanso' : 'Actividad Personalizada',
+        name: kcal === 0 ? 'Descanso' : (customName || 'Actividad Personalizada'),
         kcal,
         explicit: true
       };
+      document.getElementById('custom-ex-name').value = '';
+      document.getElementById('custom-ex-kcal').value = '';
       saveState();
       renderAll();
-      showToast(kcal === 0 ? 'Día de descanso marcado' : `Gasto físico ajustado a +${kcal} kcal`, 'pneuma');
+      showToast(kcal === 0 ? 'Día de descanso marcado' : `${day.exercise.name} (+${kcal} kcal)`, 'pneuma');
     }
 
     function removeSupplement(index) {
@@ -1560,8 +1899,6 @@
           baseDay.hydrationLog = [];
           baseDay.micros = buildEmptyMicros();
           baseDay.microsCoverage = 'none';
-          baseDay.foodClosed = false;
-          baseDay.legacyNoClosure = false;
         }
 
         if (Array.isArray(data.meals) && data.meals.length > 0) {
@@ -1570,17 +1907,19 @@
               id: 'meal_' + Date.now() + Math.random(),
               name: m.name || 'Ingesta sincronizada',
               time: m.time || new Date().toTimeString().slice(0, 5),
-              kcal: Number(m.kcal) || 0,
-              protein: Number(m.protein) || 0,
-              carbs: Number(m.carbs) || 0,
-              fat: Number(m.fat) || 0,
+              kcal: Math.max(0, Number(m.kcal) || 0),
+              protein: Math.max(0, Number(m.protein) || 0),
+              carbs: Math.max(0, Number(m.carbs) || 0),
+              fat: Math.max(0, Number(m.fat) || 0),
               notes: m.notes || ''
             });
           });
+          // Al importar comidas nuevas, el día queda abierto hasta confirmar cierre
           baseDay.foodClosed = false;
           baseDay.legacyNoClosure = false;
         }
 
+        // Hidratación desde JSON (hydration_items o hydration_ml)
         if (Array.isArray(data.hydration_items)) {
           data.hydration_items.forEach(item => {
             const ml = Number(item.ml) || 0;
@@ -1588,7 +1927,7 @@
               baseDay.water += ml;
               baseDay.hydrationLog.push({
                 id: 'hyd_' + Date.now() + Math.random(),
-                label: item.label || 'Bebida Xely',
+                label: item.label || `Bebida ${getAiName()}`,
                 ml,
                 source: 'xely',
                 time: new Date().toTimeString().slice(0, 5)
@@ -1600,13 +1939,14 @@
           baseDay.water += ml;
           baseDay.hydrationLog.push({
             id: 'hyd_' + Date.now() + Math.random(),
-            label: 'Bebidas (Xely)',
+            label: `Bebidas (${getAiName()})`,
             ml,
             source: 'xely',
             time: new Date().toTimeString().slice(0, 5)
           });
         }
 
+        // Suplementos y Fermentos desde JSON
         if (Array.isArray(data.supplements)) {
           data.supplements.forEach(s => {
             if (s && s.name) {
@@ -1619,6 +1959,7 @@
           });
         }
 
+        // Mapeo flexible de 16 micronutrientes + fibra y azúcares añadidos
         if (data.micros && typeof data.micros === 'object') {
           const aliasMap = {
             b12: 'b12', vitK: 'vitK', vitC: 'vitC',
@@ -1639,29 +1980,28 @@
             azucares: 'azucares', azucares_anadidos: 'azucares', addedSugar: 'azucares', sugar: 'azucares'
           };
 
-          let updatedCount = 0;
+          let updatedAnyMicro = false;
           Object.entries(data.micros).forEach(([key, val]) => {
             const targetKey = aliasMap[key];
-            if (targetKey && val !== undefined && val !== null && val !== '') {
-              const numVal = Number(val);
-              if (!isNaN(numVal)) {
-                updatedCount++;
-                if (mode === 'replace') {
-                  baseDay.micros[targetKey] = numVal;
+            if (targetKey && val !== null && val !== undefined && val !== '') {
+              const num = Number(val);
+              if (!isNaN(num)) {
+                updatedAnyMicro = true;
+                if (mode === 'replace' || baseDay.micros[targetKey] === null) {
+                  baseDay.micros[targetKey] = num;
                 } else {
-                  baseDay.micros[targetKey] = (baseDay.micros[targetKey] === null ? 0 : baseDay.micros[targetKey]) + numVal;
+                  baseDay.micros[targetKey] = Math.round((baseDay.micros[targetKey] + num) * 100) / 100;
                 }
               }
             }
           });
 
-          if (updatedCount > 0) {
-            if (data.micros_scope === 'complete') {
-              baseDay.microsCoverage = 'complete';
-            } else if (data.micros_scope === 'partial') {
-              baseDay.microsCoverage = 'partial';
+          if (updatedAnyMicro) {
+            const incomingScope = data.micros_scope === 'complete' ? 'complete' : 'partial';
+            if (mode === 'replace') {
+              baseDay.microsCoverage = incomingScope;
             } else {
-              baseDay.microsCoverage = (mode === 'replace' && updatedCount >= 12) ? 'complete' : 'partial';
+              baseDay.microsCoverage = incomingScope === 'complete' ? 'complete' : 'partial';
             }
           }
         }
@@ -1672,39 +2012,146 @@
         closeModal('import-modal');
         document.getElementById('json-input').value = '';
         renderAll();
-        showToast('Reporte aplicado al día (alimentación abierta)', 'gold');
+        showToast('Núcleo sincronizado con éxito', 'gold');
       } catch (err) {
         console.error(err);
-        resetImportReplaceConfirm();
         showToast('Formato JSON inválido. Verifica la estructura.', 'rose');
       }
     }
 
-    // 8. PERFIL Y RESPALDO
+    // 8. PERFIL, GEM PROMPT Y RESPALDO
+    function updateSettingsPreview() {
+      const tempProfile = {
+        sex: document.getElementById('cfg-sex').value,
+        age: parseInt(document.getElementById('cfg-age').value, 10) || 30,
+        height: parseInt(document.getElementById('cfg-height').value, 10) || 170,
+        weight: parseFloat(document.getElementById('cfg-weight').value) || 70,
+        activityLevel: document.getElementById('cfg-activity').value,
+        dryClimate: document.getElementById('cfg-dryclimate').checked,
+        manualKcal: document.getElementById('cfg-manual-kcal').value || null,
+        manualProtein: document.getElementById('cfg-manual-prot').value || null
+      };
+      const bio = calculateBiometricGoals(tempProfile);
+      const prevEl = document.getElementById('cfg-live-preview');
+      if (!prevEl) return;
+
+      prevEl.innerHTML = `
+        <div class="flex flex-wrap justify-between gap-2 text-zinc-300">
+          <span>Gasto base estimado (TDEE): <strong class="font-mono text-white">${bio.tdee.toLocaleString('es-CL')} kcal</strong></span>
+          <span>Agua base: <strong class="font-mono text-pneuma-glow">${bio.baseWater.toLocaleString('es-CL')} ml</strong></span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-1.5 border-t border-white/5 font-mono text-[11px]">
+          <div><span class="text-zinc-400 block">Recomposición</span><strong class="text-gold-pale">${bio.goals.recomp.kcal} kcal · ${bio.goals.recomp.protein}g P</strong></div>
+          <div><span class="text-zinc-400 block">Mantenimiento</span><strong class="text-zinc-200">${bio.goals.maint.kcal} kcal · ${bio.goals.maint.protein}g P</strong></div>
+          <div><span class="text-zinc-400 block">Superávit</span><strong class="text-pneuma-glow">${bio.goals.surplus.kcal} kcal · ${bio.goals.surplus.protein}g P</strong></div>
+        </div>
+      `;
+    }
+
     function saveProfileSettings() {
-      appState.profile.age = parseInt(document.getElementById('cfg-age').value, 10) || 37;
-      appState.profile.height = parseInt(document.getElementById('cfg-height').value, 10) || 173;
-      appState.profile.weight = parseFloat(document.getElementById('cfg-weight').value) || 79;
-      appState.profile.baseWater = parseInt(document.getElementById('cfg-water').value, 10) || 2500;
+      const p = appState.profile;
+      p.name = document.getElementById('cfg-name').value.trim();
+      p.aiName = document.getElementById('cfg-ainame').value.trim() || 'Gemini';
+      p.sex = document.getElementById('cfg-sex').value === 'female' ? 'female' : 'male';
+      p.age = parseInt(document.getElementById('cfg-age').value, 10) || 30;
+      p.height = parseInt(document.getElementById('cfg-height').value, 10) || 170;
+      p.weight = parseFloat(document.getElementById('cfg-weight').value) || 70;
+      p.activityLevel = document.getElementById('cfg-activity').value || 'moderate';
+      p.dryClimate = document.getElementById('cfg-dryclimate').checked;
+
+      const mk = parseInt(document.getElementById('cfg-manual-kcal').value, 10);
+      const mp = parseInt(document.getElementById('cfg-manual-prot').value, 10);
+      p.manualKcal = (!isNaN(mk) && mk > 0) ? mk : null;
+      p.manualProtein = (!isNaN(mp) && mp > 0) ? mp : null;
+      p.onboarded = true;
+
       const existing = appState.days[currentDate];
-      if (existing && !existing.foodClosed && existing.targetsSnapshot) {
-        existing.targetsSnapshot.baseWater = appState.profile.baseWater;
+      if (existing && !existing.foodClosed) {
+        existing.targetsSnapshot = createCurrentSnapshot();
       }
       saveState();
       closeModal('settings-modal');
       renderAll();
-      showToast('Parámetros biométricos guardados', 'gold');
+      showToast('Parámetros biométricos actualizados', 'gold');
+    }
+
+    function copyGemInstructions(customAiName) {
+      const ai = (customAiName && customAiName.trim()) || getAiName();
+      const prompt = [
+        `Eres ${ai}, mi asistente de nutrición conectado a la app Kairéon BioCore.`,
+        `Cuando te envíe fotos de mis comidas, tablas nutricionales o texto con lo que comí, bebí, suplementos o ejercicio:`,
+        `1. Estima las porciones con realismo y dame un breve resumen claro.`,
+        `2. Al final de tu respuesta, entrega SIEMPRE un bloque de código JSON limpio compatible con Kairéon BioCore con esta estructura exacta:`,
+        ``,
+        `{`,
+        `  "micros_scope": "partial",`,
+        `  "meals": [`,
+        `    { "name": "Descripción del plato", "time": "14:00", "kcal": 550, "protein": 42, "carbs": 48, "fat": 18, "notes": "Detalle breve" }`,
+        `  ],`,
+        `  "hydration_items": [`,
+        `    { "label": "Té verde", "ml": 250 }`,
+        `  ],`,
+        `  "supplements": [`,
+        `    { "name": "Magnesio", "dose": "200 mg", "type": "suplemento" }`,
+        `  ],`,
+        `  "micros": {`,
+        `    "b12": 1.8, "vitK": 40, "vitC": 35, "vitD3": 0, "zinc": 4.2,`,
+        `    "sodio": 680, "hierro": 3.1, "vitB6": 0.6, "vitE": 3.5,`,
+        `    "potasio": 820, "magnesio": 95, "folatos": 80, "calcio": 120,`,
+        `    "omega3": 0.4, "colina": 140, "vitA": 180, "fibra": 9, "azucares": 4`,
+        `  }`,
+        `}`,
+        ``,
+        `Reglas clave:`,
+        `- Usa "micros_scope": "complete" solo cuando estemos cerrando el total del día; usa "partial" para comidas sueltas.`,
+        `- En "micros", omite cualquier nutriente si no tienes información suficiente; pon 0 solo cuando sea un cero real.`,
+        `- En "supplements", usa type: "suplemento", "fermento" o "infusión".`
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(prompt).then(() => {
+          showToast('Instrucciones para tu Gem copiadas al portapapeles', 'gold');
+        }).catch(() => fallbackCopyText(prompt, 'Instrucciones para tu Gem copiadas'));
+      } else {
+        fallbackCopyText(prompt, 'Instrucciones para tu Gem copiadas');
+      }
     }
 
     function exportBackup() {
+      appState.lastBackupAt = new Date().toISOString();
+      saveState();
       const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
       const dlAnchor = document.createElement('a');
+      const slug = appState.profile.name ? '_' + appState.profile.name.replace(/[^a-z0-9]/gi, '') : '';
       dlAnchor.setAttribute('href', dataStr);
-      dlAnchor.setAttribute('download', `Kaireon_BioCore_Backup_${currentDate}.json`);
+      dlAnchor.setAttribute('download', `Kaireon_BioCore${slug}_${currentDate}.json`);
       document.body.appendChild(dlAnchor);
       dlAnchor.click();
       dlAnchor.remove();
-      showToast('Respaldo JSON exportado', 'gold');
+      updateBackupReminder();
+      showToast('Respaldo JSON guardado con éxito', 'gold');
+    }
+
+    function dismissBackupReminder() {
+      appState.backupReminderDismissedAt = new Date().toISOString();
+      saveState();
+      updateBackupReminder();
+    }
+
+    function updateBackupReminder() {
+      const banner = document.getElementById('backup-reminder-banner');
+      if (!banner) return;
+      const recordedDays = Object.keys(appState.days).length;
+      if (recordedDays < 3) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const now = Date.now();
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      const lastBackup = appState.lastBackupAt ? new Date(appState.lastBackupAt).getTime() : 0;
+      const lastDismiss = appState.backupReminderDismissedAt ? new Date(appState.backupReminderDismissedAt).getTime() : 0;
+      const needsBackup = (now - lastBackup) > sevenDaysMs && (now - lastDismiss) > (24 * 60 * 60 * 1000);
+      banner.classList.toggle('hidden', !needsBackup);
     }
 
     function importBackup(event) {
@@ -1715,8 +2162,8 @@
         try {
           const imported = JSON.parse(e.target.result);
           if (imported && imported.profile && imported.days) {
-            appState = imported;
-            Object.keys(appState.days).forEach(k => normalizeLegacyDay(appState.days[k]));
+            appState = migrateState(imported);
+            appState.lastBackupAt = new Date().toISOString();
             saveState();
             closeModal('settings-modal');
             renderAll();
@@ -1740,13 +2187,34 @@
 
     function renderAll() {
       const p = appState.profile;
-      const goalObj = GOALS[p.goal] || GOALS.recomp;
+      const bio = calculateBiometricGoals(p);
+      const goalObj = bio.goals[p.goal] || bio.goals.recomp;
+      const aiName = getAiName();
       const weekDates = getWeekDates(currentDate);
 
       document.getElementById('week-range-label').textContent = formatWeekRange(weekDates, true);
       document.getElementById('header-goal-badge').textContent = goalObj.label;
-      document.getElementById('goal-selector').value = p.goal;
-      document.getElementById('profile-summary-strip').textContent = `${p.age}a · ${(p.height / 100).toFixed(2)}m · ${p.weight}kg · Calama`;
+
+      // Etiquetas dinámicas con el nombre del usuario y su IA
+      document.getElementById('kai-deck-subtitle').textContent = p.name
+        ? `Núcleo de alimentación · ${p.name}`
+        : 'Núcleo de alimentación y telemetría biológica';
+      document.getElementById('btn-import-label').textContent = `Importar de ${aiName}`;
+      document.getElementById('import-modal-title').textContent = `Sincronizar Reporte ${aiName} (JSON)`;
+      document.getElementById('json-input').placeholder = `Pega aquí el JSON generado por ${aiName}...`;
+      document.getElementById('supplements-subtitle').textContent = `Sincronizados automáticamente vía reporte de ${aiName}`;
+      document.getElementById('btn-copy-summary-label').textContent = `Copiar resumen para ${aiName}`;
+
+      // Actualizar opciones del selector de objetivo con las kcal calculadas
+      const goalSel = document.getElementById('goal-selector');
+      goalSel.options[0].textContent = `Recomposición (${bio.goals.recomp.kcal.toLocaleString('es-CL')} kcal)`;
+      goalSel.options[1].textContent = `Mantenimiento (${bio.goals.maint.kcal.toLocaleString('es-CL')} kcal)`;
+      goalSel.options[2].textContent = `Superávit Limpio (${bio.goals.surplus.kcal.toLocaleString('es-CL')} kcal)`;
+      goalSel.value = p.goal;
+
+      const sexShort = p.sex === 'female' ? 'M' : 'H';
+      const climateTag = p.dryClimate ? ' · Clima seco' : '';
+      document.getElementById('profile-summary-strip').textContent = `${sexShort} · ${p.age}a · ${(p.height / 100).toFixed(2)}m · ${p.weight}kg${climateTag}`;
 
       const toggleBtn = document.getElementById('fasting-status-toggle');
       const dot = document.getElementById('fasting-dot');
@@ -1779,6 +2247,7 @@
       } else {
         renderWeekView(weekDates);
       }
+      updateBackupReminder();
     }
 
     function renderEnergyAndMacros() {
@@ -1841,11 +2310,13 @@
 
       const fiberRaw = day && day.micros ? day.micros.fibra : null;
       const sugarRaw = day && day.micros ? day.micros.azucares : null;
+      const fiberTarget = getFiberTargetForSex(appState.profile.sex);
       const fiberVal = fiberRaw === null ? 0 : fiberRaw;
       const sugarVal = sugarRaw === null ? 0 : sugarRaw;
-      const fiberPct = Math.min(100, Math.round((fiberVal / 32) * 100));
+      const fiberPct = Math.min(100, Math.round((fiberVal / fiberTarget) * 100));
       const sugarPct = Math.min(100, Math.round((sugarVal / 30) * 100));
 
+      document.getElementById('fiber-target').textContent = fiberTarget;
       document.getElementById('fiber-val').textContent = fiberRaw === null ? '—' : (Math.round(fiberVal * 10) / 10);
       document.getElementById('fiber-bar').style.width = `${fiberPct}%`;
 
@@ -1891,16 +2362,19 @@
       const day = getDayForRead(currentDate);
       const targets = getEffectiveTargets(day);
       const exKcal = (day && day.exercise) ? day.exercise.kcal : 0;
-      const baseWater = targets.baseWater || 2500;
+      const baseWater = targets.baseWater || calculateBiometricGoals(appState.profile).baseWater;
       const target = baseWater + (exKcal > 0 ? 500 : 0);
       const current = day ? Math.max(0, Math.round(day.water || 0)) : 0;
       const pct = Math.min(100, Math.round((current / target) * 100));
 
+      document.getElementById('hydration-title').textContent = appState.profile.dryClimate
+        ? 'Hidratación · Clima seco'
+        : 'Hidratación diaria';
       document.getElementById('water-current').textContent = current.toLocaleString('es-CL');
       document.getElementById('water-target').textContent = target.toLocaleString('es-CL');
       document.getElementById('water-subtitle').textContent = exKcal > 0
         ? `Base ${baseWater.toLocaleString('es-CL')} ml + 500 ml por actividad`
-        : `Meta base clima seco: ${baseWater.toLocaleString('es-CL')} ml`;
+        : `Meta base${appState.profile.dryClimate ? ' (clima seco/altura)' : ''}: ${baseWater.toLocaleString('es-CL')} ml`;
       document.getElementById('water-bar').style.width = `${pct}%`;
 
       const logEl = document.getElementById('hydration-log');
@@ -1926,9 +2400,10 @@
       countEl.textContent = `${items.length} ${items.length === 1 ? 'activo' : 'activos'}`;
 
       if (items.length === 0) {
+        const aiName = getAiName();
         list.innerHTML = `
           <div class="w-full p-3.5 border border-dashed border-gold-dim bg-obsidian-deep/60 text-xs text-zinc-400 leading-relaxed">
-            Indícale a Xely por texto tus suplementos o fermentos (ej. magnesio, D3, kéfir, kombucha) y aparecerán aquí automáticamente al sincronizar.
+            Indícale a ${escapeText(aiName)} por texto tus suplementos o fermentos (ej. magnesio, D3, kéfir, kombucha) y aparecerán aquí automáticamente al sincronizar.
           </div>
         `;
         return;
@@ -1958,8 +2433,10 @@
       const day = getDayForRead(currentDate);
       const grid = document.getElementById('micros-grid');
       const effective = day && day.micros ? day.micros : buildEmptyMicros();
+      const activeMicros = getMicroConfigForSex(appState.profile.sex);
+      const aiName = getAiName();
 
-      grid.innerHTML = MICRO_CONFIG.map(m => {
+      grid.innerHTML = activeMicros.map(m => {
         const rawVal = effective[m.key];
         const hasData = rawVal !== null && rawVal !== undefined;
         const val = hasData ? Number(rawVal) : 0;
@@ -2026,7 +2503,7 @@
 
       const insight = document.getElementById('micro-insight-text');
       if (!day || day.microsCoverage === 'none') {
-        insight.textContent = 'Sin datos de micronutrientes en esta fecha. Cuando Xely omita un nutriente aparecerá como "Sin dato"; un 0% explícito indica total informado en cero.';
+        insight.textContent = `Sin datos de micronutrientes en esta fecha. Cuando ${aiName} omita un nutriente aparecerá como "Sin dato"; un 0% explícito indica total informado en cero.`;
       } else if (day.microsCoverage === 'partial') {
         insight.textContent = 'Cobertura parcial de micronutrientes en este día. Solo los días cerrados con cobertura completa entran en el radar de recurrencias semanal.';
       } else {
@@ -2063,11 +2540,12 @@
       }
 
       if (meals.length === 0) {
+        const aiName = getAiName();
         list.innerHTML = `
           <div class="border border-dashed border-gold-dim p-8 text-center space-y-2 bg-obsidian-deep/40">
             <div class="text-gold-pale text-xl">✦</div>
             <div class="text-xs sm:text-sm font-medium text-zinc-300">Sin comidas registradas en esta fecha</div>
-            <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">Pulsa "Importar de Xely" o "+ Comida" para comenzar. Visitar esta fecha no la marca como registrada.</p>
+            <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">Pulsa "Importar de ${escapeText(aiName)}" o "+ Comida" para comenzar. Visitar esta fecha no la marca como registrada.</p>
           </div>
         `;
         return;
@@ -2102,6 +2580,8 @@
       const todayIso = getLocalISODate(new Date());
       const isCurrentWeek = weekDates.includes(todayIso);
       const isFutureWeek = weekDates[0] > todayIso;
+      const activeMicros = getMicroConfigForSex(appState.profile.sex);
+      const fallbackGoal = calculateBiometricGoals(appState.profile).goals[appState.profile.goal] || calculateBiometricGoals(appState.profile).goals.recomp;
 
       let closedDays = 0;
       let comparableClosedDays = 0;
@@ -2124,7 +2604,7 @@
       let sumFiber = 0;
 
       const microStats = {};
-      MICRO_CONFIG.forEach(m => {
+      activeMicros.forEach(m => {
         microStats[m.key] = { informedClosed: 0, belowCount: 0, nearLimit: 0, overLimit: 0 };
       });
       const sugarLimitStats = { informedClosed: 0, nearLimit: 0, overLimit: 0 };
@@ -2139,9 +2619,9 @@
         const exKcal = (day && day.exercise) ? day.exercise.kcal : 0;
 
         const hasSnapshot = Boolean(day && day.targetsSnapshot);
-        const baseKcalTarget = hasSnapshot ? day.targetsSnapshot.kcal : (GOALS[appState.profile.goal] || GOALS.recomp).kcal;
+        const baseKcalTarget = hasSnapshot ? day.targetsSnapshot.kcal : fallbackGoal.kcal;
         const adjKcalTarget = baseKcalTarget + exKcal;
-        const protTarget = hasSnapshot ? day.targetsSnapshot.protein : (GOALS[appState.profile.goal] || GOALS.recomp).protein;
+        const protTarget = hasSnapshot ? day.targetsSnapshot.protein : fallbackGoal.protein;
 
         let foodStatus = 'empty';
         if (isFuture) {
@@ -2193,7 +2673,7 @@
             else if (pct >= 85) sugarLimitStats.nearLimit++;
           }
 
-          MICRO_CONFIG.forEach(m => {
+          activeMicros.forEach(m => {
             const v = day.micros[m.key];
             if (v !== null && v !== undefined) {
               const pct = (Number(v) / m.rda) * 100;
@@ -2234,7 +2714,7 @@
         else balanceState = 'below';
       }
 
-      const recurrentLow = MICRO_CONFIG
+      const recurrentLow = activeMicros
         .filter(m => !m.isLimit)
         .map(m => ({ ...m, ...microStats[m.key] }))
         .filter(m => m.informedClosed >= 3 && m.belowCount >= 3)
@@ -2404,7 +2884,7 @@
         <div class="monolith-subcard p-3.5 flex items-center justify-between gap-2">
           <div>
             <div class="text-xs font-semibold text-zinc-200">Fibra informada · ${w.fiberDays} ${w.fiberDays === 1 ? 'día' : 'días'}</div>
-            <div class="text-[11px] text-zinc-400 mt-0.5">Referencia diaria: 32 g (solo días cerrados completos)</div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">Referencia diaria: ${getFiberTargetForSex(appState.profile.sex)} g (solo días cerrados completos)</div>
           </div>
           <div class="font-mono text-base font-bold text-gold-pale shrink-0">${w.avgFiber !== null ? `${w.avgFiber} g/día` : '—'}</div>
         </div>
@@ -2538,16 +3018,17 @@
       }
 
       const text = lines.join('\n');
+      const aiName = getAiName();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
-          showToast('Resumen semanal copiado para Xely', 'gold');
-        }).catch(() => fallbackCopyText(text));
+          showToast(`Resumen semanal copiado para ${aiName}`, 'gold');
+        }).catch(() => fallbackCopyText(text, `Resumen semanal copiado para ${aiName}`));
       } else {
-        fallbackCopyText(text);
+        fallbackCopyText(text, `Resumen semanal copiado para ${aiName}`);
       }
     }
 
-    function fallbackCopyText(text) {
+    function fallbackCopyText(text, successMsg = 'Copiado al portapapeles') {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -2556,7 +3037,7 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('Resumen semanal copiado para Xely', 'gold');
+        showToast(successMsg, 'gold');
       } catch (e) {
         showToast('No se pudo copiar automáticamente', 'rose');
       }
@@ -2567,10 +3048,25 @@
     function openModal(id) {
       if (id === 'settings-modal') {
         const p = appState.profile;
+        document.getElementById('cfg-name').value = p.name || '';
+        document.getElementById('cfg-ainame').value = p.aiName || 'Gemini';
+        document.getElementById('cfg-sex').value = p.sex || 'male';
         document.getElementById('cfg-age').value = p.age;
         document.getElementById('cfg-height').value = p.height;
         document.getElementById('cfg-weight').value = p.weight;
-        document.getElementById('cfg-water').value = p.baseWater;
+        document.getElementById('cfg-activity').value = p.activityLevel || 'moderate';
+        document.getElementById('cfg-dryclimate').checked = Boolean(p.dryClimate);
+        document.getElementById('cfg-manual-kcal').value = p.manualKcal || '';
+        document.getElementById('cfg-manual-prot').value = p.manualProtein || '';
+
+        const statusEl = document.getElementById('cfg-backup-status');
+        if (appState.lastBackupAt) {
+          const dt = new Date(appState.lastBackupAt);
+          statusEl.textContent = `Último respaldo: ${dt.toLocaleDateString('es-CL')}`;
+        } else {
+          statusEl.textContent = 'Sin respaldo aún';
+        }
+        updateSettingsPreview();
       }
       if (id === 'import-modal') {
         resetImportReplaceConfirm();
