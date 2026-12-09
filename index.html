@@ -340,7 +340,7 @@
             <path d="M1 10Q20 -7 39 10Q20 27 1 10Z" stroke="currentColor"/>
             <circle cx="20" cy="10" r="4" fill="currentColor"/>
           </svg>
-          EX-01 KAIRÉON · <span id="app-version-badge" class="text-zinc-400">v2.3.1</span>
+          EX-01 KAIRÉON · <span id="app-version-badge" class="text-zinc-400">v2.4.0</span>
         </p>
         <h1>BioCore</h1>
         <p id="kai-deck-subtitle" class="kai-deck">Núcleo de alimentación y telemetría biológica</p>
@@ -378,7 +378,7 @@
         <button class="quick-meal" onclick="openModal('manual-meal-modal')" title="Escribir una comida a mano">+ Comida manual</button>
         <button onclick="openModal('import-modal')" title="Pegar bloque JSON generado por tu IA" class="flex items-center gap-1.5 px-3.5 py-2 font-bold text-xs sm:text-sm hover:brightness-110 active:scale-95 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-          <span id="btn-import-label" class="whitespace-nowrap">Pegar JSON (IA)</span>
+          <span id="btn-import-label" class="whitespace-nowrap">+ Agregar con IA</span>
         </button>
       </div>
     </div>
@@ -407,10 +407,7 @@
       <!-- 2. Protocolo de Ayuno y Perfil Biométrico -->
       <section class="monolith-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-2.5">
-          <button id="fasting-status-toggle" onclick="toggleFastingState()" class="flex items-center gap-2.5 px-3.5 py-2 border transition active:scale-95">
-            <span id="fasting-dot" class="w-2.5 h-2.5 rounded-full"></span>
-            <span id="fasting-status-label" class="text-xs font-semibold tracking-wide">En Ayuno</span>
-          </button>
+          <span class="text-xs font-semibold text-zinc-300">Ayuno:</span>
 
           <div class="flex items-center gap-1.5" id="fasting-selector">
             <button onclick="setFastingMode('20:4')" data-fast="20:4" class="fast-btn px-3 py-1.5 text-xs font-medium border transition">20:4</button>
@@ -419,20 +416,13 @@
             <button onclick="setFastingMode('Libre')" data-fast="Libre" class="fast-btn px-3 py-1.5 text-xs font-medium border transition">Libre</button>
           </div>
 
-          <!-- Fase 1: Horas reales de ayuno (manual) -->
-          <div class="w-full flex flex-wrap items-center gap-1.5 pt-2 mt-1 border-t border-white/5">
-            <span class="text-[11px] text-zinc-400 font-medium mr-1">Ayuno hoy:</span>
-            <button onclick="setDayFastingHours(0)" data-fhrs="0" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">Sin ayuno</button>
-            <button onclick="setDayFastingHours(14)" data-fhrs="14" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">14h</button>
-            <button onclick="setDayFastingHours(16)" data-fhrs="16" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">16h</button>
-            <button onclick="setDayFastingHours(18)" data-fhrs="18" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">18h</button>
-            <button onclick="setDayFastingHours(20)" data-fhrs="20" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">20h</button>
-            <div class="flex items-center gap-1 ml-1">
-              <input type="number" id="day-fasting-hours" min="0" max="72" step="0.5" placeholder="0" onchange="onManualFastingInput(this.value)" class="w-14 bg-obsidian-deep border border-gold-dim px-2 py-1 text-[11px] font-mono text-gold-pale text-center focus:outline-none focus:border-gold-pale">
-              <span class="text-[11px] text-zinc-500 font-mono">h</span>
-            </div>
-            <span id="fasting-electrolyte-badge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">⚡ Prioriza agua y sodio</span>
+          <div class="flex items-center gap-1.5 pl-2 border-l border-gold-dim">
+            <label for="day-fasting-hours" class="text-[11px] text-zinc-400">Horas hoy:</label>
+            <input type="number" id="day-fasting-hours" min="0" max="72" step="0.5" placeholder="0" onchange="onManualFastingInput(this.value)" class="w-14 bg-obsidian-deep border border-gold-dim px-2 py-1 text-xs font-mono text-gold-pale text-center focus:outline-none focus:border-gold-pale">
+            <span class="text-[11px] text-zinc-500 font-mono">h</span>
           </div>
+
+          <span id="fasting-electrolyte-badge" class="hidden text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">⚡ Prioriza agua y sodio</span>
         </div>
 
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-3 sm:pt-0 border-gold-dim">
@@ -578,19 +568,22 @@
             <button onclick="selectPresetExercise('Cardio / Trote', 400, 'high')" data-ex="Cardio / Trote" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Cardio / Trote (+400)</button>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <input type="text" id="custom-ex-name" placeholder="Actividad opcional (ej. HIIT Barra, Pilates, Bici)" class="flex-1 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white focus:outline-none focus:border-pneuma-core">
-            <select id="custom-ex-intensity" aria-label="Intensidad de la actividad" class="bg-obsidian-deep border border-gold-dim px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-pneuma-core">
-              <option value="low">Baja / Moderada (NEAT)</option>
-              <option value="high">Alta demanda (HIIT / Fuerza)</option>
-            </select>
-            <div class="flex items-center gap-2">
-              <input type="number" id="custom-ex-kcal" placeholder="kcal (ej. 350)" class="w-28 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-pneuma-core">
-              <button onclick="applyCustomExercise()" class="px-3.5 py-1.5 bg-obsidian-deep hover:bg-pneuma-deep/30 border border-gold-dim text-gold-pale text-xs font-semibold active:scale-95 transition">
-                Aplicar
-              </button>
+          <details class="pt-1">
+            <summary class="cursor-pointer text-[11px] text-zinc-400 hover:text-gold-pale select-none">+ Otra actividad personalizada (HIIT, bici, pilates...) ▾</summary>
+            <div class="mt-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <input type="text" id="custom-ex-name" placeholder="Actividad (ej. HIIT Barra, Pilates, Bici)" class="flex-1 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white focus:outline-none focus:border-pneuma-core">
+              <select id="custom-ex-intensity" aria-label="Intensidad de la actividad" class="bg-obsidian-deep border border-gold-dim px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-pneuma-core">
+                <option value="low">Baja / Moderada (NEAT)</option>
+                <option value="high">Alta demanda (HIIT / Fuerza)</option>
+              </select>
+              <div class="flex items-center gap-2">
+                <input type="number" id="custom-ex-kcal" placeholder="kcal (ej. 350)" class="w-28 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-pneuma-core">
+                <button onclick="applyCustomExercise()" class="px-3.5 py-1.5 bg-obsidian-deep hover:bg-pneuma-deep/30 border border-gold-dim text-gold-pale text-xs font-semibold active:scale-95 transition">
+                  Aplicar
+                </button>
+              </div>
             </div>
-          </div>
+          </details>
         </div>
       </section>
 
@@ -611,22 +604,10 @@
           <div id="water-bar" class="bar-fill h-full bg-gradient-to-r from-[#5B21B6] via-[#8B5CF6] to-[#C4B5FD] rounded-full" style="width: 0%"></div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
-          <button onclick="addHydration(150, 'Sorbo / Media taza')" class="p-2.5 bg-obsidian-deep/90 hover:bg-pneuma-deep/25 border border-gold-dim hover:border-pneuma-core/50 text-left active:scale-95 transition">
-            <div class="text-[11px] font-semibold text-zinc-200 leading-tight">Sorbo / ½ taza</div>
-            <div class="text-[11px] font-mono text-pneuma-glow mt-0.5">+150 ml</div>
-          </button>
-          <button onclick="addHydration(200, 'Taza chica / Vaso')" class="p-2.5 bg-obsidian-deep/90 hover:bg-pneuma-deep/25 border border-gold-dim hover:border-pneuma-core/50 text-left active:scale-95 transition">
-            <div class="text-[11px] font-semibold text-zinc-200 leading-tight">Taza chica</div>
-            <div class="text-[11px] font-mono text-pneuma-glow mt-0.5">+200 ml</div>
-          </button>
+        <div class="grid grid-cols-3 gap-2">
           <button onclick="addHydration(250, 'Vaso normal / Taza')" class="p-2.5 bg-pneuma-deep/20 hover:bg-pneuma-deep/35 border border-pneuma-core/40 text-left active:scale-95 transition">
             <div class="text-[11px] font-semibold text-white leading-tight">Vaso / Taza</div>
             <div class="text-[11px] font-mono text-pneuma-glow mt-0.5">+250 ml</div>
-          </button>
-          <button onclick="addHydration(350, 'Tazón / Vaso grande')" class="p-2.5 bg-obsidian-deep/90 hover:bg-pneuma-deep/25 border border-gold-dim hover:border-pneuma-core/50 text-left active:scale-95 transition">
-            <div class="text-[11px] font-semibold text-zinc-200 leading-tight">Tazón grande</div>
-            <div class="text-[11px] font-mono text-pneuma-glow mt-0.5">+350 ml</div>
           </button>
           <button onclick="addHydration(500, 'Botella / Tetera')" class="p-2.5 bg-pneuma-core/20 hover:bg-pneuma-core/35 border border-pneuma-glow/45 text-left active:scale-95 transition">
             <div class="text-[11px] font-semibold text-white leading-tight">Botella / Tetera</div>
@@ -634,16 +615,35 @@
           </button>
           <button onclick="undoLastHydration()" class="p-2.5 bg-obsidian-deep hover:bg-white/5 border border-white/10 text-left active:scale-95 transition flex flex-col justify-center">
             <div class="text-[11px] font-medium text-zinc-400 leading-tight">↶ Deshacer</div>
-            <div class="text-[10px] text-zinc-500 mt-0.5">Último registro</div>
+            <div class="text-[10px] text-zinc-500 mt-0.5">Último</div>
           </button>
         </div>
 
-        <div class="flex items-center gap-2">
-          <input type="number" id="custom-water-ml" placeholder="Valor exacto opcional (ml)" class="flex-1 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-pneuma-core">
-          <button onclick="addManualHydration()" class="px-3.5 py-1.5 bg-obsidian-deep hover:bg-pneuma-deep/30 border border-gold-dim text-gold-pale text-xs font-semibold active:scale-95 transition">
-            + Sumar
-          </button>
-        </div>
+        <details class="pt-0.5">
+          <summary class="cursor-pointer text-[11px] text-zinc-400 hover:text-gold-pale select-none">+ Otros tamaños o cantidad exacta (ml) ▾</summary>
+          <div class="mt-2.5 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="addHydration(150, 'Sorbo / Media taza')" class="p-2 bg-obsidian-deep/90 hover:bg-pneuma-deep/25 border border-gold-dim hover:border-pneuma-core/50 text-left active:scale-95 transition">
+                <div class="text-[11px] font-semibold text-zinc-200 leading-tight">Media taza</div>
+                <div class="text-[11px] font-mono text-pneuma-glow mt-0.5">+150 ml</div>
+              </button>
+              <button onclick="addHydration(200, 'Taza chica / Vaso')" class="p-2 bg-obsidian-deep/90 hover:bg-pneuma-deep/25 border border-gold-dim hover:border-pneuma-core/50 text-left active:scale-95 transition">
+                <div class="text-[11px] font-semibold text-zinc-200 leading-tight">Taza chica</div>
+                <div class="text-[11px] font-mono text-pneuma-glow mt-0.5">+200 ml</div>
+              </button>
+              <button onclick="addHydration(350, 'Tazón / Vaso grande')" class="p-2 bg-obsidian-deep/90 hover:bg-pneuma-deep/25 border border-gold-dim hover:border-pneuma-core/50 text-left active:scale-95 transition">
+                <div class="text-[11px] font-semibold text-zinc-200 leading-tight">Tazón grande</div>
+                <div class="text-[11px] font-mono text-pneuma-glow mt-0.5">+350 ml</div>
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="number" id="custom-water-ml" placeholder="Cantidad exacta en ml" class="flex-1 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-pneuma-core">
+              <button onclick="addManualHydration()" class="px-3.5 py-1.5 bg-obsidian-deep hover:bg-pneuma-deep/30 border border-gold-dim text-gold-pale text-xs font-semibold active:scale-95 transition">
+                + Sumar
+              </button>
+            </div>
+          </div>
+        </details>
 
         <div class="pt-2.5 border-t border-white/5">
           <div class="text-[10px] uppercase tracking-wider text-zinc-500 mb-1.5">Registro de líquidos de hoy</div>
@@ -651,12 +651,12 @@
         </div>
       </section>
 
-      <!-- 5. Suplementos y Fermentos (Apartado completo propio) -->
+      <!-- 5. Suplementos y Probióticos (Apartado completo propio) -->
       <section class="monolith-card p-5 sm:p-6 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2>Suplementos y Fermentos</h2>
-            <p id="supplements-subtitle" class="text-xs text-zinc-400">Sincronizados automáticamente vía reporte de IA</p>
+            <h2>Suplementos y Probióticos</h2>
+            <p id="supplements-subtitle" class="text-xs text-zinc-400">Se agregan solos cuando los mencionas a tu IA</p>
           </div>
           <span id="supplements-count" class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-obsidian-deep border border-gold-dim text-zinc-400">0 activos</span>
         </div>
@@ -710,14 +710,14 @@
         <div id="meals-list" class="space-y-3"></div>
       </section>
 
-      <!-- 7. Radar de Micronutrientes Interactivo (% IDR) (Desplegado por defecto y a ancho completo) -->
-      <details open class="monolith-card p-5 sm:p-6">
+      <!-- 7. Radar de Micronutrientes Interactivo (% IDR) (Plegado por defecto para vista limpia) -->
+      <details class="monolith-card p-5 sm:p-6">
         <summary class="flex items-center justify-between gap-2 cursor-pointer select-none">
           <div>
             <h2>Radar de Micronutrientes (% IDR)</h2>
-            <p class="text-xs text-zinc-400">16 bio-marcadores · Toca cualquiera para ver función y fuentes</p>
+            <p class="text-xs text-zinc-400">16 vitaminas y minerales · Toca para desplegar el detalle</p>
           </div>
-          <span class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-obsidian-deep border border-gold-dim text-gold-pale/80 shrink-0">Plegar / Ver ▾</span>
+          <span id="micros-summary-pill" class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-obsidian-deep border border-gold-dim text-gold-pale/80 shrink-0">Ver detalle ▾</span>
         </summary>
 
         <div id="micros-grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 items-start"></div>
@@ -807,62 +807,69 @@
 
   </main>
 
-  <!-- ==================== MODAL: IMPORTAR REPORTE IA (JSON) ==================== -->
+  <!-- ==================== MODAL: PEGAR REGISTRO DE IA ==================== -->
   <div id="import-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="monolith-card max-w-2xl w-full p-5 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between border-b border-gold-dim pb-3">
         <div>
-          <h3 id="import-modal-title">Sincronizar Reporte IA (JSON)</h3>
-          <p class="text-xs text-zinc-400">Pega el bloque estructurado de tus comidas, bebidas, suplementos y micronutrientes</p>
+          <h3 id="import-modal-title">Pegar registro de IA</h3>
+          <p class="text-xs text-zinc-400">1. Pega abajo el código que te dio tu IA &nbsp;→&nbsp; 2. Pulsa <strong class="text-gold-pale">Guardar comidas</strong></p>
         </div>
         <button onclick="closeModal('import-modal')" class="p-2 text-zinc-400 hover:text-white hover:bg-white/5">✕</button>
       </div>
 
-      <!-- Bloque de Conexión con Gem de Gemini -->
-      <div class="p-3.5 bg-obsidian-deep/90 border border-gold-pale/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-semibold text-gold-pale">¿Usas tu propio Gem en Gemini?</div>
-          <div class="text-[11px] text-zinc-400 mt-0.5">Copia el prompt maestro para que tu IA siempre responda en formato BioCore.</div>
-        </div>
-        <button onclick="copyGemInstructions()" class="px-3.5 py-2 bg-gold-pale/15 hover:bg-gold-pale/25 border border-gold-pale/45 text-gold-pale font-semibold text-xs whitespace-nowrap active:scale-95 transition">
-          ✦ Copiar instrucciones para mi Gem
-        </button>
-      </div>
-
-      <!-- Precarga de Prueba -->
-      <div class="p-3.5 bg-pneuma-deep/20 border border-pneuma-core/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-semibold text-pneuma-glow">Reporte de ejemplo</div>
-          <div class="text-[11px] text-zinc-300 mt-0.5">Matcha coco + Almuerzo Asiento/Tallarines + Té verde + 5 Rigochoc (1.182 kcal)</div>
-        </div>
-        <button onclick="loadTodaySampleJSON()" class="px-4 py-2 bg-pneuma-core hover:bg-pneuma-glow text-[#060609] font-bold text-xs whitespace-nowrap active:scale-95 transition">
-          Cargar ejemplo
-        </button>
-      </div>
-
-      <!-- Modo de Importación -->
-      <div class="flex flex-wrap items-center gap-4 text-xs">
-        <span class="font-semibold text-gold-pale/90">Aplicar a la fecha seleccionada:</span>
-        <label class="flex items-center gap-1.5 cursor-pointer text-zinc-200">
-          <input type="radio" name="import-mode" value="append" checked onchange="resetImportReplaceConfirm()" class="accent-[#8B5CF6]">
-          <span>Sumar al día</span>
-        </label>
-        <label class="flex items-center gap-1.5 cursor-pointer text-zinc-200">
-          <input type="radio" name="import-mode" value="replace" onchange="resetImportReplaceConfirm()" class="accent-[#8B5CF6]">
-          <span>Reemplazar día</span>
-        </label>
-      </div>
-
       <div>
-        <textarea id="json-input" rows="8" placeholder="Pega aquí el JSON generado por Xely..." class="w-full bg-[#060609] border border-gold-dim focus:border-pneuma-core p-3.5 font-mono text-xs text-gold-pale focus:outline-none"></textarea>
+        <textarea id="json-input" rows="7" placeholder="Pega aquí el código que te entregó tu IA..." class="w-full bg-[#060609] border border-gold-dim focus:border-pneuma-core p-3.5 font-mono text-xs text-gold-pale focus:outline-none"></textarea>
       </div>
 
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="flex justify-end gap-2">
         <button onclick="closeModal('import-modal')" class="px-4 py-2.5 bg-obsidian-deep border border-gold-dim text-zinc-300 text-xs font-medium hover:text-white">Cancelar</button>
         <button id="btn-apply-import" onclick="processImportedJSON()" class="px-5 py-2.5 font-bold text-xs active:scale-95 transition">
-          Aplicar reporte
+          Guardar comidas
         </button>
       </div>
+
+      <!-- Opciones avanzadas y ayuda de primera vez (plegadas por defecto) -->
+      <details class="pt-3 border-t border-gold-dim space-y-3">
+        <summary class="cursor-pointer text-xs font-medium text-zinc-400 hover:text-gold-pale select-none">Opciones avanzadas / Primera vez (Reemplazar día, Gem o Ejemplo) ▾</summary>
+
+        <div class="mt-3 space-y-3">
+          <!-- Modo de Importación -->
+          <div class="p-3 bg-obsidian-deep/80 border border-white/10 flex flex-wrap items-center gap-4 text-xs">
+            <span class="font-semibold text-gold-pale/90">Modo de guardado:</span>
+            <label class="flex items-center gap-1.5 cursor-pointer text-zinc-200">
+              <input type="radio" name="import-mode" value="append" checked onchange="resetImportReplaceConfirm()" class="accent-[#8B5CF6]">
+              <span>Sumar al día (recomendado)</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-zinc-200">
+              <input type="radio" name="import-mode" value="replace" onchange="resetImportReplaceConfirm()" class="accent-[#8B5CF6]">
+              <span>Reemplazar todo el día</span>
+            </label>
+          </div>
+
+          <!-- Bloque de Conexión con Gem de Gemini -->
+          <div class="p-3.5 bg-obsidian-deep/90 border border-gold-pale/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-gold-pale">¿Usas tu propio Gem en Gemini?</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">Copia las instrucciones para que tu IA siempre responda en formato BioCore.</div>
+            </div>
+            <button onclick="copyGemInstructions()" class="px-3.5 py-2 bg-gold-pale/15 hover:bg-gold-pale/25 border border-gold-pale/45 text-gold-pale font-semibold text-xs whitespace-nowrap active:scale-95 transition">
+              ✦ Copiar instrucciones para mi Gem
+            </button>
+          </div>
+
+          <!-- Precarga de Prueba -->
+          <div class="p-3.5 bg-pneuma-deep/20 border border-pneuma-core/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-pneuma-glow">Probar con un ejemplo</div>
+              <div class="text-[11px] text-zinc-300 mt-0.5">Carga un día de ejemplo (1.182 kcal) para ver cómo funciona sin escribir nada.</div>
+            </div>
+            <button onclick="loadTodaySampleJSON()" class="px-4 py-2 bg-pneuma-core hover:bg-pneuma-glow text-[#060609] font-bold text-xs whitespace-nowrap active:scale-95 transition">
+              Cargar ejemplo
+            </button>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -1038,7 +1045,7 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gold-dim">
-        <span class="text-[10px] font-mono text-zinc-500">Kairéon BioCore v2.3.1 · Schema v2</span>
+        <span class="text-[10px] font-mono text-zinc-500">Kairéon BioCore v2.4.0 · Schema v2</span>
         <div class="flex items-center gap-2">
           <button onclick="closeModal('settings-modal')" class="px-4 py-2 bg-obsidian-deep text-zinc-400 text-xs">Cerrar</button>
           <button onclick="saveProfileSettings()" class="px-5 py-2 bg-gold-pale text-[#060609] font-bold text-xs">Guardar Perfil</button>
@@ -1114,6 +1121,14 @@
         <span class="text-zinc-200">Vivo en clima seco / altura <span class="text-pneuma-glow font-mono">(+500 ml agua base)</span></span>
       </label>
 
+      <!-- Micro-guía de 3 pasos -->
+      <div class="p-3 bg-obsidian-deep/85 border border-pneuma-core/35 text-[11px] text-zinc-300 space-y-1">
+        <div class="font-semibold text-gold-pale">Cómo se usa en 3 pasos:</div>
+        <div>1. Manda foto o texto de lo que comiste a tu IA.</div>
+        <div>2. Copia el bloque de código que te entrega.</div>
+        <div>3. Pulsa <strong class="text-white">+ Agregar con IA</strong>, pégalo y guarda.</div>
+      </div>
+
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-gold-dim">
         <button onclick="copyGemInstructions(document.getElementById('ob-ainame').value)" class="px-3.5 py-2 bg-obsidian-deep border border-gold-dim text-zinc-300 hover:text-gold-pale text-xs font-medium transition">
           ✦ Copiar prompt para mi Gem
@@ -1125,10 +1140,44 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: CIERRE DEL DÍA (VEREDICTO + INFORME IA) ==================== -->
+  <div id="day-closure-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="monolith-card max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b border-gold-dim pb-3">
+        <div>
+          <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-gold-pale mb-1">CIERRE DE ALIMENTACIÓN</p>
+          <h3>✦ Veredicto del Día</h3>
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            <span id="closure-modal-date" class="text-[11px] font-mono text-zinc-400"></span>
+            <span id="closure-modal-badges" class="flex flex-wrap items-center gap-1.5"></span>
+          </div>
+        </div>
+        <button onclick="closeModal('day-closure-modal')" class="p-1.5 text-zinc-400 hover:text-white">✕</button>
+      </div>
+
+      <div id="closure-modal-kpis" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+
+      <div class="p-3.5 bg-obsidian-deep/85 border border-white/10 space-y-1.5">
+        <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">Lectura y alertas del día</div>
+        <ul id="closure-modal-alerts" class="space-y-1.5 text-xs text-zinc-200 leading-relaxed"></ul>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-gold-dim">
+        <button onclick="copyDailyReportForAI()" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-gold-pale hover:brightness-110 text-[#060609] font-bold text-xs active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span id="btn-modal-copy-daily-ai">Copiar informe para IA</span>
+        </button>
+        <button onclick="closeModal('day-closure-modal')" class="px-4 py-2.5 bg-obsidian-deep border border-gold-dim text-zinc-300 hover:text-white text-xs font-medium transition">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT CORE ==================== -->
   <script>
     // 0. VERSIONADO KAIRÉON BIOCORE
-    const APP_VERSION = '2.3.1';
+    const APP_VERSION = '2.4.0';
     const SCHEMA_VERSION = 2;
 
     // 1. CONFIGURACIÓN BIOMÉTRICA Y 16 MICRONUTRIENTES ADAPTABLES POR SEXO
@@ -1680,15 +1729,13 @@
 
     function setFastingMode(mode) {
       appState.profile.fastingMode = mode;
+      const modeHoursMap = { '20:4': 20, '18:6': 18, '16:8': 16, 'Libre': 0 };
+      const autoHours = modeHoursMap[mode] !== undefined ? modeHoursMap[mode] : 0;
+      const day = getOrCreateDayForWrite(currentDate);
+      day.fastingHours = autoHours;
       saveState();
       renderAll();
-    }
-
-    function toggleFastingState() {
-      appState.profile.isFasting = !appState.profile.isFasting;
-      saveState();
-      renderAll();
-      showToast(appState.profile.isFasting ? 'Núcleo Pneuma: En Ayuno' : 'Ventana de Alimentación Activa', 'pneuma');
+      showToast(autoHours > 0 ? `Protocolo ${mode} · Ayuno hoy: ${autoHours}h` : 'Día libre · Sin ayuno (0h)', autoHours >= 16 ? 'pneuma' : 'gold');
     }
 
     function setDayFastingHours(hours) {
@@ -1734,7 +1781,43 @@
       }
       saveState();
       renderAll();
-      showToast(writable.foodClosed ? 'Alimentación del día cerrada para el balance semanal' : 'Alimentación reabierta (estado parcial)', 'gold');
+      if (writable.foodClosed) {
+        openDayClosureModal();
+      } else {
+        showToast('Alimentación reabierta (estado parcial)', 'gold');
+      }
+    }
+
+    function openDayClosureModal() {
+      const v = computeDailyVerdict(currentDate);
+      const aiName = getAiName();
+      document.getElementById('closure-modal-date').textContent = currentDate;
+
+      const badges = [];
+      if (v.fastH > 0) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">Ayuno ${v.fastH}h</span>`);
+      if (v.rec.inRecovery) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-gold-pale/15 text-gold-pale border border-gold-pale/40">Recuperación 24–48h</span>`);
+      document.getElementById('closure-modal-badges').innerHTML = badges.join('');
+
+      const protStatus = v.protDiff <= 0
+        ? `<strong class="text-gold-pale">Meta cumplida (${Math.round(v.totals.protein)}g)</strong>`
+        : `<strong class="text-amber-300">Faltan ${v.protDiff}g</strong> (${Math.round(v.totals.protein)} / ${v.targets.protein}g)`;
+
+      document.getElementById('closure-modal-kpis').innerHTML = `
+        <div class="monolith-subcard p-3">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Balance calórico</div>
+          <div class="font-mono font-semibold text-white mt-0.5">${v.balanceLabel}</div>
+          <div class="text-[10px] font-mono text-zinc-500 mt-0.5">${Math.round(v.totals.kcal)} / ${v.totalTarget} kcal</div>
+        </div>
+        <div class="monolith-subcard p-3">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Proteína${v.rec.inRecovery ? ' (Prioridad alta)' : ''}</div>
+          <div class="font-mono mt-0.5">${protStatus}</div>
+          <div class="text-[10px] font-mono text-zinc-500 mt-0.5">Agua: ${v.water.toLocaleString('es-CL')} / ${v.waterTarget.toLocaleString('es-CL')} ml</div>
+        </div>
+      `;
+
+      document.getElementById('closure-modal-alerts').innerHTML = v.alerts.map(a => `<li>${escapeText(a)}</li>`).join('');
+      document.getElementById('btn-modal-copy-daily-ai').textContent = `Copiar informe para ${aiName}`;
+      openModal('day-closure-modal');
     }
 
     // 6. HIDRATACIÓN, ACTIVIDAD Y SUPLEMENTOS
@@ -1832,7 +1915,7 @@
       day.supplements.splice(index, 1);
       saveState();
       renderAll();
-      showToast('Elemento retirado de Suplementos y Fermentos', 'gold');
+      showToast('Elemento retirado de Suplementos y Probióticos', 'gold');
     }
 
     function toggleMicroDetail(key) {
@@ -1907,7 +1990,7 @@
     function resetImportReplaceConfirm() {
       importReplaceConfirmPending = false;
       const btn = document.getElementById('btn-apply-import');
-      if (btn) btn.textContent = 'Aplicar reporte';
+      if (btn) btn.textContent = 'Guardar comidas';
     }
 
     function loadTodaySampleJSON() {
@@ -1982,7 +2065,7 @@
       };
 
       document.getElementById('json-input').value = JSON.stringify(samplePayload, null, 2);
-      showToast('Ejemplo cargado. Pulsa "Aplicar reporte".', 'pneuma');
+      showToast('Ejemplo cargado. Pulsa "Guardar comidas".', 'pneuma');
     }
 
     function processImportedJSON() {
@@ -2137,7 +2220,7 @@
         closeModal('import-modal');
         document.getElementById('json-input').value = '';
         renderAll();
-        showToast('Núcleo sincronizado con éxito', 'gold');
+        showToast('Comidas guardadas con éxito', 'gold');
       } catch (err) {
         console.error(err);
         showToast('Formato JSON inválido. Verifica la estructura.', 'rose');
@@ -2230,7 +2313,7 @@
         `Reglas clave:`,
         `- Usa "micros_scope": "complete" solo cuando estemos cerrando el total del día; usa "partial" para comidas sueltas.`,
         `- En "micros", omite cualquier nutriente si no tienes información suficiente; pon 0 solo cuando sea un cero real.`,
-        `- En "supplements", usa type: "suplemento", "fermento" o "infusión".`
+        `- En "supplements", usa type: "suplemento", "probiótico" o "infusión".`
       ].join('\n');
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2399,10 +2482,10 @@
       document.getElementById('kai-deck-subtitle').textContent = p.name
         ? `Núcleo de alimentación · ${p.name}`
         : 'Núcleo de alimentación y telemetría biológica';
-      document.getElementById('btn-import-label').textContent = `Pegar JSON de ${aiName}`;
-      document.getElementById('import-modal-title').textContent = `Sincronizar Reporte ${aiName} (JSON)`;
-      document.getElementById('json-input').placeholder = `Pega aquí el JSON generado por ${aiName}...`;
-      document.getElementById('supplements-subtitle').textContent = `Sincronizados automáticamente vía reporte de ${aiName}`;
+      document.getElementById('btn-import-label').textContent = `+ Agregar con ${aiName}`;
+      document.getElementById('import-modal-title').textContent = `Pegar registro de ${aiName}`;
+      document.getElementById('json-input').placeholder = `Pega aquí el código que te entregó ${aiName}...`;
+      document.getElementById('supplements-subtitle').textContent = `Se agregan solos cuando los mencionas a ${aiName}`;
       document.getElementById('btn-copy-summary-label').textContent = `Copiar resumen para ${aiName}`;
       const dailyBtnLabel = document.getElementById('btn-copy-daily-ai-label');
       if (dailyBtnLabel) dailyBtnLabel.textContent = `Copiar informe para ${aiName}`;
@@ -2418,37 +2501,19 @@
       const climateTag = p.dryClimate ? ' · Clima seco' : '';
       document.getElementById('profile-summary-strip').textContent = `${sexShort} · ${p.age}a · ${(p.height / 100).toFixed(2)}m · ${p.weight}kg${climateTag}`;
 
-      const toggleBtn = document.getElementById('fasting-status-toggle');
-      const dot = document.getElementById('fasting-dot');
-      const label = document.getElementById('fasting-status-label');
-
-      if (p.isFasting) {
-        toggleBtn.className = 'flex items-center gap-2.5 px-3.5 py-2 border bg-pneuma-deep/30 border-pneuma-core/55 text-pneuma-glow transition active:scale-95';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-pneuma-glow';
-        label.textContent = `En Ayuno (${p.fastingMode})`;
-      } else {
-        toggleBtn.className = 'flex items-center gap-2.5 px-3.5 py-2 border bg-gold-pale/15 border-gold-pale/45 text-gold-pale transition active:scale-95';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-gold-pale';
-        label.textContent = `Ventana Activa (${p.fastingMode})`;
-      }
-
-      document.querySelectorAll('.fast-btn').forEach(btn => {
-        const active = btn.dataset.fast === p.fastingMode;
-        btn.className = active
-          ? 'fast-btn px-3 py-1.5 text-xs font-semibold border bg-gold-pale/15 border-gold-pale/50 text-gold-pale transition'
-          : 'fast-btn px-3 py-1.5 text-xs font-medium border bg-obsidian-deep border-gold-dim text-zinc-400 hover:text-zinc-200 transition';
-      });
-
       const curDayObj = getDayForRead(currentDate);
       const dayFastH = curDayObj ? (curDayObj.fastingHours || 0) : 0;
       const fastInput = document.getElementById('day-fasting-hours');
       if (fastInput) fastInput.value = dayFastH > 0 ? dayFastH : '';
-      document.querySelectorAll('.fhrs-btn').forEach(btn => {
-        const active = Number(btn.dataset.fhrs) === dayFastH;
+
+      const activeModeForDay = dayFastH === 20 ? '20:4' : (dayFastH === 18 ? '18:6' : (dayFastH === 16 ? '16:8' : (dayFastH === 0 ? 'Libre' : '')));
+      document.querySelectorAll('.fast-btn').forEach(btn => {
+        const active = btn.dataset.fast === activeModeForDay;
         btn.className = active
-          ? 'fhrs-btn px-2 py-1 text-[11px] font-mono font-semibold border bg-pneuma-deep/30 border-pneuma-core/55 text-pneuma-glow transition'
-          : 'fhrs-btn px-2 py-1 text-[11px] font-mono border bg-obsidian-deep border-gold-dim text-zinc-400 hover:text-zinc-200 transition';
+          ? 'fast-btn px-3 py-1.5 text-xs font-semibold border bg-pneuma-deep/30 border-pneuma-core/55 text-pneuma-glow transition'
+          : 'fast-btn px-3 py-1.5 text-xs font-medium border bg-obsidian-deep border-gold-dim text-zinc-400 hover:text-zinc-200 transition';
       });
+
       const elecBadge = document.getElementById('fasting-electrolyte-badge');
       if (elecBadge) elecBadge.classList.toggle('hidden', dayFastH < 16);
 
@@ -2631,14 +2696,14 @@
         const aiName = getAiName();
         list.innerHTML = `
           <div class="w-full p-3.5 border border-dashed border-gold-dim bg-obsidian-deep/60 text-xs text-zinc-400 leading-relaxed">
-            Indícale a ${escapeText(aiName)} por texto tus suplementos o fermentos (ej. magnesio, D3, kéfir, kombucha) y aparecerán aquí automáticamente al sincronizar.
+            Cuéntale a ${escapeText(aiName)} qué suplementos, probióticos o infusiones tomaste (ej. magnesio, D3, yogurt de pajaritos, kombucha, té verde) y aparecerán aquí solos.
           </div>
         `;
         return;
       }
 
       list.innerHTML = items.map((sup, idx) => {
-        const isFerment = /fermento|infusión|infusion/i.test(sup.type || '');
+        const isFerment = /fermento|probi[oó]tico|infusi[oó]n|infusion/i.test(sup.type || '');
         const badgeStyle = isFerment
           ? 'bg-pneuma-deep/25 border-pneuma-core/45 text-pneuma-glow'
           : 'bg-gold-pale/15 border-gold-pale/40 text-gold-pale';
@@ -2729,6 +2794,12 @@
         `;
       }).join('');
 
+      const informedCount = activeMicros.filter(m => effective[m.key] !== null && effective[m.key] !== undefined).length;
+      const summaryPill = document.getElementById('micros-summary-pill');
+      if (summaryPill) {
+        summaryPill.textContent = informedCount > 0 ? `${informedCount}/16 con dato · Ver ▾` : 'Ver detalle ▾';
+      }
+
       const insight = document.getElementById('micro-insight-text');
       if (!day || day.microsCoverage === 'none') {
         insight.textContent = `Sin datos de micronutrientes en esta fecha. Cuando ${aiName} omita un nutriente aparecerá como "Sin dato"; un 0% explícito indica total informado en cero.`;
@@ -2772,10 +2843,18 @@
       if (meals.length === 0) {
         const aiName = getAiName();
         list.innerHTML = `
-          <div class="border border-dashed border-gold-dim p-8 text-center space-y-2 bg-obsidian-deep/40">
+          <div class="border border-dashed border-gold-dim p-7 text-center space-y-3 bg-obsidian-deep/40">
             <div class="text-gold-pale text-xl">✦</div>
-            <div class="text-xs sm:text-sm font-medium text-zinc-300">Sin comidas registradas en esta fecha</div>
-            <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">Pulsa "Pegar JSON de ${escapeText(aiName)}" o "+ Comida manual" para comenzar. Visitar esta fecha no la marca como registrada.</p>
+            <div class="text-xs sm:text-sm font-medium text-zinc-200">Sin comidas registradas en esta fecha</div>
+            <p class="text-[11px] text-zinc-400 max-w-sm mx-auto">Elige cómo quieres agregar tu primera comida del día:</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <button onclick="openModal('import-modal')" class="px-4 py-2 bg-gold-pale hover:brightness-110 text-[#060609] font-bold text-xs active:scale-95 transition">
+                + Agregar con ${escapeText(aiName)}
+              </button>
+              <button onclick="openModal('manual-meal-modal')" class="px-4 py-2 bg-obsidian-deep hover:bg-white/5 border border-gold-dim text-gold-pale font-semibold text-xs active:scale-95 transition">
+                + Escribir a mano
+              </button>
+            </div>
           </div>
         `;
         return;
