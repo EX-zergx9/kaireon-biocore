@@ -340,7 +340,7 @@
             <path d="M1 10Q20 -7 39 10Q20 27 1 10Z" stroke="currentColor"/>
             <circle cx="20" cy="10" r="4" fill="currentColor"/>
           </svg>
-          EX-01 KAIRÉON
+          EX-01 KAIRÉON · <span id="app-version-badge" class="text-zinc-400">v2.3.1</span>
         </p>
         <h1>BioCore</h1>
         <p id="kai-deck-subtitle" class="kai-deck">Núcleo de alimentación y telemetría biológica</p>
@@ -373,16 +373,12 @@
         </div>
       </div>
 
-      <!-- Acciones Rápidas -->
+      <!-- Acciones de Registro de Comidas (separadas de Perfil y Respaldo) -->
       <div class="flex items-center gap-2">
-        <button class="quick-meal" onclick="openModal('manual-meal-modal')">+ Comida</button>
-        <button onclick="openModal('import-modal')" class="flex items-center gap-1.5 px-3.5 py-2 font-bold text-xs sm:text-sm hover:brightness-110 active:scale-95 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span id="btn-import-label" class="whitespace-nowrap">Importar de Xely</span>
-        </button>
-        <button onclick="openModal('settings-modal')" title="Perfil y Respaldo" class="flex items-center gap-1.5 px-3 py-2 bg-obsidian-abyss border border-gold-dim text-gold-pale hover:border-gold-pale/60 active:scale-95 transition text-xs font-medium">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
-          <span class="hidden md:inline">Perfil y Respaldo</span>
+        <button class="quick-meal" onclick="openModal('manual-meal-modal')" title="Escribir una comida a mano">+ Comida manual</button>
+        <button onclick="openModal('import-modal')" title="Pegar bloque JSON generado por tu IA" class="flex items-center gap-1.5 px-3.5 py-2 font-bold text-xs sm:text-sm hover:brightness-110 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span id="btn-import-label" class="whitespace-nowrap">Pegar JSON (IA)</span>
         </button>
       </div>
     </div>
@@ -421,6 +417,21 @@
             <button onclick="setFastingMode('18:6')" data-fast="18:6" class="fast-btn px-3 py-1.5 text-xs font-medium border transition">18:6</button>
             <button onclick="setFastingMode('16:8')" data-fast="16:8" class="fast-btn px-3 py-1.5 text-xs font-medium border transition">16:8</button>
             <button onclick="setFastingMode('Libre')" data-fast="Libre" class="fast-btn px-3 py-1.5 text-xs font-medium border transition">Libre</button>
+          </div>
+
+          <!-- Fase 1: Horas reales de ayuno (manual) -->
+          <div class="w-full flex flex-wrap items-center gap-1.5 pt-2 mt-1 border-t border-white/5">
+            <span class="text-[11px] text-zinc-400 font-medium mr-1">Ayuno hoy:</span>
+            <button onclick="setDayFastingHours(0)" data-fhrs="0" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">Sin ayuno</button>
+            <button onclick="setDayFastingHours(14)" data-fhrs="14" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">14h</button>
+            <button onclick="setDayFastingHours(16)" data-fhrs="16" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">16h</button>
+            <button onclick="setDayFastingHours(18)" data-fhrs="18" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">18h</button>
+            <button onclick="setDayFastingHours(20)" data-fhrs="20" class="fhrs-btn px-2 py-1 text-[11px] font-mono border transition">20h</button>
+            <div class="flex items-center gap-1 ml-1">
+              <input type="number" id="day-fasting-hours" min="0" max="72" step="0.5" placeholder="0" onchange="onManualFastingInput(this.value)" class="w-14 bg-obsidian-deep border border-gold-dim px-2 py-1 text-[11px] font-mono text-gold-pale text-center focus:outline-none focus:border-gold-pale">
+              <span class="text-[11px] text-zinc-500 font-mono">h</span>
+            </div>
+            <span id="fasting-electrolyte-badge" class="hidden text-[10px] font-mono px-2 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">⚡ Prioriza agua y sodio</span>
           </div>
         </div>
 
@@ -554,20 +565,27 @@
               <h3>Actividad Física</h3>
               <p class="text-[11px] text-zinc-400">Suma gasto calórico a tu presupuesto diario (Descanso solo cuenta si lo marcas)</p>
             </div>
-            <span id="exercise-water-hint" class="hidden text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">+500 ml meta hidratación</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="recovery-window-badge" class="hidden text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-gold-pale/15 text-gold-pale border border-gold-pale/40">⚡ En recuperación (24–48h)</span>
+              <span id="exercise-water-hint" class="hidden text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">+500 ml meta hidratación</span>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button onclick="selectPresetExercise('Descanso', 0)" data-ex="Descanso" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Descanso</button>
-            <button onclick="selectPresetExercise('Caminata', 180)" data-ex="Caminata" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Caminata (+180)</button>
-            <button onclick="selectPresetExercise('Fuerza / Gym', 280)" data-ex="Fuerza / Gym" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Fuerza / Gym (+280)</button>
-            <button onclick="selectPresetExercise('Cardio / Trote', 400)" data-ex="Cardio / Trote" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Cardio / Trote (+400)</button>
+            <button onclick="selectPresetExercise('Descanso', 0, 'none')" data-ex="Descanso" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Descanso</button>
+            <button onclick="selectPresetExercise('Caminata', 180, 'low')" data-ex="Caminata" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Caminata (+180)</button>
+            <button onclick="selectPresetExercise('Fuerza / Gym', 280, 'high')" data-ex="Fuerza / Gym" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Fuerza / Gym (+280)</button>
+            <button onclick="selectPresetExercise('Cardio / Trote', 400, 'high')" data-ex="Cardio / Trote" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Cardio / Trote (+400)</button>
           </div>
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input type="text" id="custom-ex-name" placeholder="Actividad opcional (ej. HIIT Barra, Pilates, Bici)" class="flex-1 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white focus:outline-none focus:border-pneuma-core">
+            <select id="custom-ex-intensity" aria-label="Intensidad de la actividad" class="bg-obsidian-deep border border-gold-dim px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-pneuma-core">
+              <option value="low">Baja / Moderada (NEAT)</option>
+              <option value="high">Alta demanda (HIIT / Fuerza)</option>
+            </select>
             <div class="flex items-center gap-2">
-              <input type="number" id="custom-ex-kcal" placeholder="kcal (ej. 350)" class="w-32 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-pneuma-core">
+              <input type="number" id="custom-ex-kcal" placeholder="kcal (ej. 350)" class="w-28 bg-obsidian-deep border border-gold-dim px-3 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-pneuma-core">
               <button onclick="applyCustomExercise()" class="px-3.5 py-1.5 bg-obsidian-deep hover:bg-pneuma-deep/30 border border-gold-dim text-gold-pale text-xs font-semibold active:scale-95 transition">
                 Aplicar
               </button>
@@ -673,6 +691,22 @@
           </button>
         </div>
 
+        <!-- Fase 3: Veredicto Local + Copiar Informe del Día para IA -->
+        <div id="daily-verdict-card" class="hidden p-4 bg-obsidian-deep/90 border border-pneuma-core/35 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-gold-pale">✦ Veredicto del Día</span>
+              <span id="verdict-context-badges" class="flex flex-wrap items-center gap-1.5"></span>
+            </div>
+            <button onclick="copyDailyReportForAI()" class="flex items-center justify-center gap-1.5 px-3 py-1.5 bg-pneuma-deep/25 hover:bg-pneuma-deep/40 border border-pneuma-core/45 text-pneuma-glow text-xs font-semibold whitespace-nowrap active:scale-95 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              <span id="btn-copy-daily-ai-label">Copiar informe para IA</span>
+            </button>
+          </div>
+          <div id="verdict-kpis" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+          <ul id="verdict-alerts" class="space-y-1 text-[11px] text-zinc-300"></ul>
+        </div>
+
         <div id="meals-list" class="space-y-3"></div>
       </section>
 
@@ -756,6 +790,20 @@
       </section>
 
     </div>
+
+    <!-- ==================== PIE DE PÁGINA: PERFIL Y RESPALDO (SEPARADO DEL REGISTRO DIARIO) ==================== -->
+    <footer class="monolith-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-semibold text-gold-pale">Perfil biométrico y Respaldo de datos</div>
+        <p id="footer-backup-meta" class="text-[11px] text-zinc-400 mt-0.5">Tus datos viven en este dispositivo. Gestiona tu perfil o guarda una copia de seguridad.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="openModal('settings-modal')" class="flex items-center gap-1.5 px-3.5 py-2 bg-obsidian-deep hover:bg-white/5 border border-gold-dim text-gold-pale text-xs font-semibold active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Abrir Perfil y Respaldo</span>
+        </button>
+      </div>
+    </footer>
 
   </main>
 
@@ -945,29 +993,56 @@
       </details>
 
       <!-- Respaldo y Gem -->
-      <div class="pt-3 border-t border-gold-dim space-y-2.5">
+      <div class="pt-3 border-t border-gold-dim space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs font-semibold text-gold-pale">Respaldo y Portabilidad (JSON Abierto v2)</div>
           <span id="cfg-backup-status" class="text-[10px] font-mono text-zinc-400">Sin respaldo aún</span>
         </div>
-        <p class="text-[11px] text-zinc-400">Tus datos se guardan solo en este navegador. Exporta un archivo liviano para guardar en Google Drive o mover tu historial a otro dispositivo.</p>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button onclick="exportBackup()" class="px-3.5 py-2 bg-obsidian-deep hover:bg-white/5 border border-gold-dim text-gold-pale text-xs font-medium transition">
-            ⬇ Exportar Respaldo (.json)
+        <p class="text-[11px] text-zinc-400">Recomendado: guarda el archivo <strong class="text-zinc-200">.json</strong> en Google Drive o tu PC. También puedes copiar un código compacto en 1 línea para mover datos rápido entre dispositivos.</p>
+
+        <!-- Respaldo principal por archivo -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportBackup()" class="px-3.5 py-2 bg-gold-pale/15 hover:bg-gold-pale/25 border border-gold-pale/45 text-gold-pale text-xs font-semibold transition">
+            ⬇ Descargar archivo (.json)
           </button>
           <label class="px-3.5 py-2 bg-pneuma-deep/25 hover:bg-pneuma-deep/40 border border-pneuma-core/40 text-pneuma-glow text-xs font-medium cursor-pointer transition">
-            ⬆ Importar Respaldo (.json)
+            ⬆ Restaurar archivo (.json)
             <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
           </label>
           <button onclick="copyGemInstructions()" class="px-3.5 py-2 bg-obsidian-deep hover:bg-white/5 border border-gold-pale/35 text-zinc-200 text-xs font-medium transition">
             ✦ Prompt para mi Gem
           </button>
         </div>
+
+        <!-- Respaldo exprés por código copiable -->
+        <div class="p-3 bg-obsidian-deep/80 border border-white/10 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-zinc-200">Respaldo exprés (código copiable)</span>
+            <span id="cfg-backup-size" class="text-[10px] font-mono text-zinc-400">0 KB · 0 días</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyExpressBackupCode()" class="px-3 py-1.5 bg-obsidian-surface hover:bg-white/5 border border-gold-dim text-gold-pale text-[11px] font-medium active:scale-95 transition">
+              📋 Copiar código de respaldo
+            </button>
+          </div>
+          <details class="text-[11px] pt-1">
+            <summary class="cursor-pointer text-zinc-400 hover:text-zinc-200 select-none">Pegar código para restaurar historial ▾</summary>
+            <div class="mt-2 space-y-2">
+              <textarea id="express-backup-input" rows="3" placeholder="Pega aquí tu código de respaldo completo de BioCore..." class="w-full bg-[#060609] border border-gold-dim focus:border-pneuma-core p-2 font-mono text-[10px] text-gold-pale focus:outline-none"></textarea>
+              <button id="btn-restore-express" onclick="restoreExpressBackupCode()" class="px-3 py-1.5 bg-pneuma-deep/30 hover:bg-pneuma-deep/45 border border-pneuma-core/45 text-pneuma-glow text-[11px] font-semibold active:scale-95 transition">
+                Restaurar desde código
+              </button>
+            </div>
+          </details>
+        </div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-3 border-t border-gold-dim">
-        <button onclick="closeModal('settings-modal')" class="px-4 py-2 bg-obsidian-deep text-zinc-400 text-xs">Cerrar</button>
-        <button onclick="saveProfileSettings()" class="px-5 py-2 bg-gold-pale text-[#060609] font-bold text-xs">Guardar Perfil</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gold-dim">
+        <span class="text-[10px] font-mono text-zinc-500">Kairéon BioCore v2.3.1 · Schema v2</span>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('settings-modal')" class="px-4 py-2 bg-obsidian-deep text-zinc-400 text-xs">Cerrar</button>
+          <button onclick="saveProfileSettings()" class="px-5 py-2 bg-gold-pale text-[#060609] font-bold text-xs">Guardar Perfil</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1052,6 +1127,10 @@
 
   <!-- ==================== JAVASCRIPT CORE ==================== -->
   <script>
+    // 0. VERSIONADO KAIRÉON BIOCORE
+    const APP_VERSION = '2.3.1';
+    const SCHEMA_VERSION = 2;
+
     // 1. CONFIGURACIÓN BIOMÉTRICA Y 16 MICRONUTRIENTES ADAPTABLES POR SEXO
     const ACTIVITY_FACTORS = {
       sedentary: { label: 'Sedentario', factor: 1.2 },
@@ -1340,6 +1419,7 @@
         meals: [],
         foodClosed: false,
         legacyNoClosure: false,
+        fastingHours: 0,
         water: 0,
         hydrationLog: [],
         exercise: null,
@@ -1367,17 +1447,29 @@
         day.legacyNoClosure = Boolean(day.legacyNoClosure && !day.foodClosed && day.meals.length > 0);
       }
 
-      // Normalizar actividad física (Descanso solo cuenta si se marcó explícitamente)
+      // Normalizar horas de ayuno manual
+      day.fastingHours = Math.max(0, Math.min(72, Number(day.fastingHours) || 0));
+
+      // Normalizar actividad física + intensidad (Descanso solo cuenta si se marcó explícitamente)
       if (day.exercise && typeof day.exercise === 'object') {
         const kcal = Math.max(0, Number(day.exercise.kcal) || 0);
+        const exName = day.exercise.name || (kcal === 0 ? 'Descanso' : 'Actividad');
+        const inferredIntensity = kcal === 0
+          ? 'none'
+          : ((kcal >= 250 || /hiit|fuerza|gym|pesas|trote|cardio/i.test(exName)) ? 'high' : 'low');
+        const intensity = ['none', 'low', 'high'].includes(day.exercise.intensity)
+          ? day.exercise.intensity
+          : inferredIntensity;
+
         if (day.exercise.explicit === undefined) {
           day.exercise = kcal > 0
-            ? { name: day.exercise.name || 'Actividad', kcal, explicit: true }
+            ? { name: exName, kcal, intensity, explicit: true }
             : null;
         } else {
           day.exercise = {
-            name: day.exercise.name || (kcal === 0 ? 'Descanso' : 'Actividad'),
+            name: exName,
             kcal,
+            intensity,
             explicit: Boolean(day.exercise.explicit)
           };
         }
@@ -1599,6 +1691,36 @@
       showToast(appState.profile.isFasting ? 'Núcleo Pneuma: En Ayuno' : 'Ventana de Alimentación Activa', 'pneuma');
     }
 
+    function setDayFastingHours(hours) {
+      const h = Math.max(0, Math.min(72, Number(hours) || 0));
+      const day = getOrCreateDayForWrite(currentDate);
+      day.fastingHours = h;
+      saveState();
+      renderAll();
+      showToast(h > 0 ? `Ayuno del día registrado: ${h}h` : 'Día marcado sin ayuno', h >= 16 ? 'pneuma' : 'gold');
+    }
+
+    function onManualFastingInput(val) {
+      const parsed = parseFloat(val);
+      setDayFastingHours(isNaN(parsed) ? 0 : parsed);
+    }
+
+    function getRecoveryContext(dateStr) {
+      for (const offset of [1, 2]) {
+        const prevIso = addDays(dateStr, -offset);
+        const prevDay = getDayForRead(prevIso);
+        if (prevDay && prevDay.exercise && prevDay.exercise.explicit && prevDay.exercise.kcal > 0 && prevDay.exercise.intensity === 'high') {
+          return {
+            inRecovery: true,
+            daysAgo: offset,
+            sourceDate: prevIso,
+            sourceName: prevDay.exercise.name
+          };
+        }
+      }
+      return { inRecovery: false };
+    }
+
     function toggleFoodClosure() {
       const day = getDayForRead(currentDate);
       if (!day || day.meals.length === 0) {
@@ -1668,14 +1790,15 @@
       showToast(`Deshecho: ${removed.label} (-${removed.ml} ml)`, 'gold');
     }
 
-    function selectPresetExercise(name, kcal) {
+    function selectPresetExercise(name, kcal, intensity = 'low') {
       const day = getOrCreateDayForWrite(currentDate);
-      day.exercise = { name, kcal, explicit: true };
+      day.exercise = { name, kcal, intensity: kcal === 0 ? 'none' : intensity, explicit: true };
       document.getElementById('custom-ex-kcal').value = '';
       saveState();
       renderAll();
       if (kcal > 0) {
-        showToast(`${name} (+${kcal} kcal · +500 ml agua)`, 'pneuma');
+        const tag = intensity === 'high' ? 'Alta demanda' : 'Moderada';
+        showToast(`${name} (+${kcal} kcal · ${tag})`, 'pneuma');
       } else {
         showToast('Día de descanso marcado expresamente', 'gold');
       }
@@ -1684,6 +1807,7 @@
     function applyCustomExercise() {
       const kcal = parseInt(document.getElementById('custom-ex-kcal').value, 10);
       const customName = (document.getElementById('custom-ex-name').value || '').trim();
+      const intensity = document.getElementById('custom-ex-intensity').value || 'low';
       if (isNaN(kcal) || kcal < 0) {
         showToast('Ingresa un número válido de calorías', 'rose');
         return;
@@ -1692,6 +1816,7 @@
       day.exercise = {
         name: kcal === 0 ? 'Descanso' : (customName || 'Actividad Personalizada'),
         kcal,
+        intensity: kcal === 0 ? 'none' : intensity,
         explicit: true
       };
       document.getElementById('custom-ex-name').value = '';
@@ -2141,6 +2266,15 @@
     function updateBackupReminder() {
       const banner = document.getElementById('backup-reminder-banner');
       if (!banner) return;
+      const footerMeta = document.getElementById('footer-backup-meta');
+      if (footerMeta) {
+        const stats = getBackupSizeStats();
+        const lastTxt = appState.lastBackupAt
+          ? `Último respaldo: ${new Date(appState.lastBackupAt).toLocaleDateString('es-CL')}`
+          : 'Sin respaldo aún';
+        footerMeta.textContent = `${stats.daysCount} día(s) guardados (${stats.kb} KB) · ${lastTxt}`;
+      }
+
       const recordedDays = Object.keys(appState.days).length;
       if (recordedDays < 3) {
         banner.classList.add('hidden');
@@ -2152,6 +2286,72 @@
       const lastDismiss = appState.backupReminderDismissedAt ? new Date(appState.backupReminderDismissedAt).getTime() : 0;
       const needsBackup = (now - lastBackup) > sevenDaysMs && (now - lastDismiss) > (24 * 60 * 60 * 1000);
       banner.classList.toggle('hidden', !needsBackup);
+    }
+
+
+    let expressRestoreConfirmPending = false;
+
+    function getBackupSizeStats() {
+      const compact = JSON.stringify(appState);
+      const kb = Math.max(0.1, Math.round((new Blob([compact]).size / 1024) * 10) / 10);
+      const daysCount = Object.keys(appState.days || {}).length;
+      return { compact, kb, daysCount };
+    }
+
+    function copyExpressBackupCode() {
+      appState.lastBackupAt = new Date().toISOString();
+      saveState();
+      const { compact, kb, daysCount } = getBackupSizeStats();
+      const msg = `Código de respaldo copiado (${kb} KB · ${daysCount} día(s))`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(compact).then(() => {
+          showToast(msg, 'gold');
+        }).catch(() => fallbackCopyText(compact, msg));
+      } else {
+        fallbackCopyText(compact, msg);
+      }
+      updateBackupReminder();
+      const statusEl = document.getElementById('cfg-backup-status');
+      if (statusEl) statusEl.textContent = `Último respaldo: ${new Date().toLocaleDateString('es-CL')}`;
+    }
+
+    function restoreExpressBackupCode() {
+      const input = document.getElementById('express-backup-input');
+      const raw = (input ? input.value : '').trim();
+      if (!raw) {
+        showToast('Pega primero un código de respaldo válido', 'rose');
+        return;
+      }
+      const btn = document.getElementById('btn-restore-express');
+      if (!expressRestoreConfirmPending) {
+        expressRestoreConfirmPending = true;
+        if (btn) btn.textContent = '¿Confirmar? Reemplazará tu historial actual';
+        setTimeout(() => {
+          expressRestoreConfirmPending = false;
+          if (btn) btn.textContent = 'Restaurar desde código';
+        }, 4000);
+        return;
+      }
+      expressRestoreConfirmPending = false;
+      if (btn) btn.textContent = 'Restaurar desde código';
+
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '');
+        const imported = JSON.parse(cleaned);
+        if (imported && imported.profile && imported.days) {
+          appState = migrateState(imported);
+          appState.lastBackupAt = new Date().toISOString();
+          saveState();
+          input.value = '';
+          closeModal('settings-modal');
+          renderAll();
+          showToast('Historial restaurado desde código', 'pneuma');
+        } else {
+          showToast('El código no corresponde a un respaldo completo de BioCore', 'rose');
+        }
+      } catch (err) {
+        showToast('Código inválido o incompleto. Verifica que se haya copiado entero.', 'rose');
+      }
     }
 
     function importBackup(event) {
@@ -2199,11 +2399,13 @@
       document.getElementById('kai-deck-subtitle').textContent = p.name
         ? `Núcleo de alimentación · ${p.name}`
         : 'Núcleo de alimentación y telemetría biológica';
-      document.getElementById('btn-import-label').textContent = `Importar de ${aiName}`;
+      document.getElementById('btn-import-label').textContent = `Pegar JSON de ${aiName}`;
       document.getElementById('import-modal-title').textContent = `Sincronizar Reporte ${aiName} (JSON)`;
       document.getElementById('json-input').placeholder = `Pega aquí el JSON generado por ${aiName}...`;
       document.getElementById('supplements-subtitle').textContent = `Sincronizados automáticamente vía reporte de ${aiName}`;
       document.getElementById('btn-copy-summary-label').textContent = `Copiar resumen para ${aiName}`;
+      const dailyBtnLabel = document.getElementById('btn-copy-daily-ai-label');
+      if (dailyBtnLabel) dailyBtnLabel.textContent = `Copiar informe para ${aiName}`;
 
       // Actualizar opciones del selector de objetivo con las kcal calculadas
       const goalSel = document.getElementById('goal-selector');
@@ -2236,6 +2438,19 @@
           ? 'fast-btn px-3 py-1.5 text-xs font-semibold border bg-gold-pale/15 border-gold-pale/50 text-gold-pale transition'
           : 'fast-btn px-3 py-1.5 text-xs font-medium border bg-obsidian-deep border-gold-dim text-zinc-400 hover:text-zinc-200 transition';
       });
+
+      const curDayObj = getDayForRead(currentDate);
+      const dayFastH = curDayObj ? (curDayObj.fastingHours || 0) : 0;
+      const fastInput = document.getElementById('day-fasting-hours');
+      if (fastInput) fastInput.value = dayFastH > 0 ? dayFastH : '';
+      document.querySelectorAll('.fhrs-btn').forEach(btn => {
+        const active = Number(btn.dataset.fhrs) === dayFastH;
+        btn.className = active
+          ? 'fhrs-btn px-2 py-1 text-[11px] font-mono font-semibold border bg-pneuma-deep/30 border-pneuma-core/55 text-pneuma-glow transition'
+          : 'fhrs-btn px-2 py-1 text-[11px] font-mono border bg-obsidian-deep border-gold-dim text-zinc-400 hover:text-zinc-200 transition';
+      });
+      const elecBadge = document.getElementById('fasting-electrolyte-badge');
+      if (elecBadge) elecBadge.classList.toggle('hidden', dayFastH < 16);
 
       if (activeView === 'day') {
         renderEnergyAndMacros();
@@ -2350,6 +2565,17 @@
       const hintEl = document.getElementById('exercise-water-hint');
       hintEl.classList.toggle('hidden', !(ex && ex.kcal > 0));
 
+      const rec = getRecoveryContext(currentDate);
+      const recBadge = document.getElementById('recovery-window-badge');
+      if (recBadge) {
+        if (rec.inRecovery) {
+          recBadge.textContent = `⚡ En recuperación (post-${rec.sourceName}, hace ${rec.daysAgo * 24}h)`;
+          recBadge.classList.remove('hidden');
+        } else {
+          recBadge.classList.add('hidden');
+        }
+      }
+
       document.querySelectorAll('.ex-btn').forEach(btn => {
         const active = Boolean(ex && ex.explicit && btn.dataset.ex === ex.name);
         btn.className = active
@@ -2372,9 +2598,11 @@
         : 'Hidratación diaria';
       document.getElementById('water-current').textContent = current.toLocaleString('es-CL');
       document.getElementById('water-target').textContent = target.toLocaleString('es-CL');
-      document.getElementById('water-subtitle').textContent = exKcal > 0
+      const fastH = day ? (day.fastingHours || 0) : 0;
+      const fastWaterNote = fastH >= 16 ? ` · Ayuno ${fastH}h: prioriza agua y sodio` : '';
+      document.getElementById('water-subtitle').textContent = (exKcal > 0
         ? `Base ${baseWater.toLocaleString('es-CL')} ml + 500 ml por actividad`
-        : `Meta base${appState.profile.dryClimate ? ' (clima seco/altura)' : ''}: ${baseWater.toLocaleString('es-CL')} ml`;
+        : `Meta base${appState.profile.dryClimate ? ' (clima seco/altura)' : ''}: ${baseWater.toLocaleString('es-CL')} ml`) + fastWaterNote;
       document.getElementById('water-bar').style.width = `${pct}%`;
 
       const logEl = document.getElementById('hydration-log');
@@ -2539,13 +2767,15 @@
         closureBtn.className = 'px-3.5 py-1.5 text-xs font-semibold border border-gold-pale/55 bg-gold-pale/15 text-gold-pale hover:bg-gold-pale/25 transition whitespace-nowrap active:scale-95';
       }
 
+      renderDailyVerdict();
+
       if (meals.length === 0) {
         const aiName = getAiName();
         list.innerHTML = `
           <div class="border border-dashed border-gold-dim p-8 text-center space-y-2 bg-obsidian-deep/40">
             <div class="text-gold-pale text-xl">✦</div>
             <div class="text-xs sm:text-sm font-medium text-zinc-300">Sin comidas registradas en esta fecha</div>
-            <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">Pulsa "Importar de ${escapeText(aiName)}" o "+ Comida" para comenzar. Visitar esta fecha no la marca como registrada.</p>
+            <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">Pulsa "Pegar JSON de ${escapeText(aiName)}" o "+ Comida manual" para comenzar. Visitar esta fecha no la marca como registrada.</p>
           </div>
         `;
         return;
@@ -2573,6 +2803,156 @@
           </div>
         </div>
       `).join('');
+    }
+
+
+    // 9B. VEREDICTO LOCAL E INFORME DIARIO PARA IA (FASE 3)
+    function computeDailyVerdict(dateStr) {
+      const day = getDayForRead(dateStr);
+      const targets = getEffectiveTargets(day);
+      const meals = day ? day.meals : [];
+      const totals = meals.reduce((acc, m) => ({
+        kcal: acc.kcal + m.kcal,
+        protein: acc.protein + m.protein,
+        carbs: acc.carbs + m.carbs,
+        fat: acc.fat + m.fat
+      }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+
+      const exKcal = (day && day.exercise) ? day.exercise.kcal : 0;
+      const totalTarget = targets.kcal + exKcal;
+      const delta = Math.round(totals.kcal - totalTarget);
+      const tol = totalTarget * 0.05;
+      const balanceLabel = Math.abs(delta) <= tol
+        ? 'En rango (±5%)'
+        : (delta < 0 ? `Déficit (${delta} kcal)` : `Superávit (+${delta} kcal)`);
+
+      const protDiff = Math.round(targets.protein - totals.protein);
+      const fastH = day ? (day.fastingHours || 0) : 0;
+      const rec = getRecoveryContext(dateStr);
+      const baseWater = targets.baseWater || calculateBiometricGoals(appState.profile).baseWater;
+      const waterTarget = baseWater + (exKcal > 0 ? 500 : 0);
+      const water = day ? Math.round(day.water || 0) : 0;
+
+      const alerts = [];
+
+      // Evaluación de ruptura de ayuno
+      if (fastH >= 14 && meals.length > 0) {
+        const firstMeal = [...meals].sort((a, b) => (a.time || '').localeCompare(b.time || ''))[0];
+        if (firstMeal.protein >= 25) {
+          alerts.push(`✅ Buena ruptura de ayuno (${fastH}h): primera comida con ${Math.round(firstMeal.protein)}g de proteína.`);
+        } else if (firstMeal.protein < 15 && firstMeal.carbs >= 25) {
+          alerts.push(`⚠️ Ruptura de ayuno (${fastH}h) baja en proteína (${Math.round(firstMeal.protein)}g) y alta en carbos (${Math.round(firstMeal.carbs)}g): puede disparar antojos nocturnos.`);
+        }
+      }
+
+      // Alerta de electrolitos / hidratación
+      if (fastH >= 16 && water < waterTarget * 0.8) {
+        alerts.push(`💧 Ayuno prolongado (${fastH}h) con hidratación al ${Math.round((water / waterTarget) * 100)}%: prioriza agua y sodio.`);
+      } else if (water < waterTarget * 0.7) {
+        alerts.push(`💧 Hidratación baja (${water.toLocaleString('es-CL')} / ${waterTarget.toLocaleString('es-CL')} ml).`);
+      }
+
+      // Ventana de recuperación
+      if (rec.inRecovery) {
+        if (protDiff > 15) {
+          alerts.push(`⚡ Estás en ventana de recuperación (post-${rec.sourceName}): priorizar proteína hoy es clave para reparación muscular.`);
+        } else {
+          alerts.push(`⚡ En recuperación (post-${rec.sourceName}): buena cobertura proteica; los carbohidratos de hoy apoyan reposición de glucógeno.`);
+        }
+      }
+
+      // Micros críticos
+      if (day && day.micros) {
+        const fiberTarget = getFiberTargetForSex(appState.profile.sex);
+        if (day.micros.fibra !== null && day.micros.fibra < fiberTarget * 0.5) {
+          alerts.push(`🌿 Fibra baja (${day.micros.fibra}g / ${fiberTarget}g).`);
+        }
+        if (day.micros.azucares !== null && day.micros.azucares > 30) {
+          alerts.push(`🍬 Azúcares añadidos sobre el límite (${day.micros.azucares}g / 30g).`);
+        }
+        if (day.micros.sodio !== null && day.micros.sodio > 2300 && fastH < 16) {
+          alerts.push(`🧂 Sodio sobre referencia (${Math.round(day.micros.sodio)} mg / 2.300 mg).`);
+        }
+      }
+
+      if (alerts.length === 0) {
+        alerts.push('✦ Sin alertas críticas detectadas. Buen control general del día.');
+      }
+
+      return { day, targets, meals, totals, exKcal, totalTarget, delta, balanceLabel, protDiff, fastH, rec, water, waterTarget, alerts };
+    }
+
+    function renderDailyVerdict() {
+      const card = document.getElementById('daily-verdict-card');
+      if (!card) return;
+      const v = computeDailyVerdict(currentDate);
+      if (!v.day || v.meals.length === 0) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+
+      const badges = [];
+      if (v.fastH > 0) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">Ayuno ${v.fastH}h</span>`);
+      if (v.rec.inRecovery) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-gold-pale/15 text-gold-pale border border-gold-pale/40">Recuperación 24–48h</span>`);
+      document.getElementById('verdict-context-badges').innerHTML = badges.join('');
+
+      const protStatus = v.protDiff <= 0
+        ? `<strong class="text-gold-pale">Meta cumplida (${Math.round(v.totals.protein)}g)</strong>`
+        : `<strong class="text-amber-300">Faltan ${v.protDiff}g</strong> (${Math.round(v.totals.protein)} / ${v.targets.protein}g)`;
+
+      document.getElementById('verdict-kpis').innerHTML = `
+        <div class="monolith-subcard p-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Balance calórico</div>
+          <div class="font-mono font-semibold text-white mt-0.5">${v.balanceLabel}</div>
+        </div>
+        <div class="monolith-subcard p-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400">Proteína${v.rec.inRecovery ? ' (Prioridad alta)' : ''}</div>
+          <div class="font-mono mt-0.5">${protStatus}</div>
+        </div>
+      `;
+
+      document.getElementById('verdict-alerts').innerHTML = v.alerts.map(a => `<li>${escapeText(a)}</li>`).join('');
+    }
+
+    function copyDailyReportForAI() {
+      const v = computeDailyVerdict(currentDate);
+      const p = appState.profile;
+      const aiName = getAiName();
+      const sortedMeals = [...v.meals].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      const sups = (v.day && v.day.supplements && v.day.supplements.length > 0)
+        ? v.day.supplements.map(s => `${s.name}${s.dose ? ' (' + s.dose + ')' : ''}`).join(', ')
+        : 'Ninguno registrado';
+
+      const exStr = (v.day && v.day.exercise && v.day.exercise.explicit)
+        ? `${v.day.exercise.name} (+${v.day.exercise.kcal} kcal, intensidad: ${v.day.exercise.intensity})`
+        : 'Sin actividad registrada';
+
+      const lines = [
+        `Actúa como analista nutricional conectado a Kairéon BioCore. Evalúa este cierre diario y dame: 1) Veredicto breve, 2) Aciertos, 3) Puntos débiles y 4) UN solo ajuste concreto para mañana.`,
+        ``,
+        `### Fuente: Kairéon BioCore v${APP_VERSION} · Fecha: ${currentDate} (${v.day && v.day.foodClosed ? 'Cerrado' : 'Parcial'})`,
+        `- **Perfil y meta:** ${p.sex === 'female' ? 'Mujer' : 'Hombre'}, ${p.age}a, ${p.height}cm, ${p.weight}kg | Objetivo: ${v.targets.goalLabel} (${v.totalTarget} kcal con actividad, ${v.targets.protein}g P)`,
+        `- **Contexto metabólico:** Ayuno manual: ${v.fastH}h | Ventana de recuperación: ${v.rec.inRecovery ? `Sí (post-${v.rec.sourceName}, hace ${v.rec.daysAgo * 24}h)` : 'No'} | Actividad hoy: ${exStr}`,
+        `- **Totales (Real vs Meta):** ${Math.round(v.totals.kcal)} / ${v.totalTarget} kcal (${v.balanceLabel}) | P: ${Math.round(v.totals.protein)}/${v.targets.protein}g | C: ${Math.round(v.totals.carbs)}/${v.targets.carbs}g | G: ${Math.round(v.totals.fat)}/${v.targets.fat}g`,
+        `- **Hidratación:** ${v.water} / ${v.waterTarget} ml | **Suplementos:** ${sups}`,
+        `- **Micros clave:** Fibra: ${v.day && v.day.micros.fibra !== null ? v.day.micros.fibra + 'g' : 'sin dato'} | Azúc. añadidos: ${v.day && v.day.micros.azucares !== null ? v.day.micros.azucares + 'g' : 'sin dato'} | Sodio: ${v.day && v.day.micros.sodio !== null ? Math.round(v.day.micros.sodio) + 'mg' : 'sin dato'} | Magnesio: ${v.day && v.day.micros.magnesio !== null ? Math.round(v.day.micros.magnesio) + 'mg' : 'sin dato'}`,
+        ``,
+        `### Línea de tiempo de comidas`
+      ];
+
+      sortedMeals.forEach(m => {
+        lines.push(`- ${m.time || '--:--'} | ${m.name} — ${Math.round(m.kcal)} kcal (P:${Math.round(m.protein)}g, C:${Math.round(m.carbs)}g, G:${Math.round(m.fat)}g)`);
+      });
+
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`Informe diario copiado para ${aiName}`, 'gold');
+        }).catch(() => fallbackCopyText(text, `Informe diario copiado para ${aiName}`));
+      } else {
+        fallbackCopyText(text, `Informe diario copiado para ${aiName}`);
+      }
     }
 
     // 10. CÁLCULO Y RENDERIZADO DE LA VISTA SEMANA
@@ -2968,8 +3348,25 @@
       const rangeStr = formatWeekRange(weekDates, true);
       const statusTag = w.isCurrentWeek ? 'Semana en curso' : (w.isFutureWeek ? 'Semana futura' : 'Semana cerrada');
 
+      let fastingDays = 0;
+      let sumFastHours = 0;
+      let highDemandSessions = 0;
+      weekDates.forEach(iso => {
+        const d = getDayForRead(iso);
+        if (d && d.fastingHours > 0) { fastingDays++; sumFastHours += d.fastingHours; }
+        if (d && d.exercise && d.exercise.explicit && d.exercise.intensity === 'high') highDemandSessions++;
+      });
+
       const lines = [];
-      lines.push(`BioCore · ${rangeStr} · ${statusTag}`);
+      lines.push(`Actúa como analista nutricional. Evalúa este resumen semanal de BioCore y dame: 1) Veredicto semanal, 2) Patrón principal detectado y 3) UN ajuste estratégico para la próxima semana.`);
+      lines.push('');
+      lines.push(`Fuente: Kairéon BioCore v${APP_VERSION} · ${rangeStr} · ${statusTag}`);
+      if (fastingDays > 0) {
+        lines.push(`Ayuno · ${fastingDays} día(s) registrados, promedio ${Math.round((sumFastHours / fastingDays) * 10) / 10}h.`);
+      }
+      if (highDemandSessions > 0) {
+        lines.push(`Alta demanda (HIIT/Fuerza) · ${highDemandSessions} sesión(es) esta semana.`);
+      }
 
       if (w.comparableClosedDays > 0) {
         const sign = w.balanceDelta >= 0 ? '+' : '-';
@@ -3065,6 +3462,11 @@
           statusEl.textContent = `Último respaldo: ${dt.toLocaleDateString('es-CL')}`;
         } else {
           statusEl.textContent = 'Sin respaldo aún';
+        }
+        const sizeEl = document.getElementById('cfg-backup-size');
+        if (sizeEl) {
+          const stats = getBackupSizeStats();
+          sizeEl.textContent = `${stats.kb} KB · ${stats.daysCount} ${stats.daysCount === 1 ? 'día' : 'días'}`;
         }
         updateSettingsPreview();
       }
