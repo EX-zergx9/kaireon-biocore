@@ -438,6 +438,41 @@ License: GPL-2.0+
  Public License version 2 can be found in "/usr/share/common-licenses/GPL-2".
 
 -->
+<style>
+.bc{font-size:13px;color:#ede8dc;min-width:0}
+.bc summary,.bc-row,.bc-row button,.bc-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bc summary{color:#e6c886;cursor:pointer}
+.bc summary:before{content:'＋';color:#c79cff}
+.bc[open] summary:before{content:'−'}
+.bc summary b{flex:1;font-size:17px}
+.bc small{display:block;color:#b1aebc;font-size:12px;line-height:1.45;font-weight:400}
+.bc-row{border-top:1px solid #ffffff14;margin-top:5px}
+.bc-row button{flex:1;text-align:left;justify-content:flex-start;min-height:56px;padding:6px 0}
+.bc-row i{display:block;width:35px;height:21px;border-radius:20px;background:#302e3b;flex:none;padding:3px}
+.bc-row i:before{content:'';display:block;width:15px;height:15px;border-radius:50%;background:#aaa7b3}
+.bc-row [aria-checked=true] i{background:#8851d5}
+.bc-row [aria-checked=true] i:before{transform:translateX(14px);background:white}
+.bc-row [aria-checked=true]{color:#d9bbff}
+.bc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.bc-fields input,.bc-row select,.bc-actions button{border:1px solid #c8a05a55;background:#0c0c14;color:#fff;border-radius:8px;min-height:42px;padding:7px;font-size:14px}
+.bc-fields input{display:block;width:100%;margin-top:4px;font-size:16px}
+.bc-actions{margin-top:10px;justify-content:flex-start;flex-wrap:wrap}
+.bc-actions button:first-child{background:#dec184;color:#120f0a;font-weight:600;padding:8px 14px}
+#bc-watch{padding:13px;border:1px solid #a980fa42;background:#8054bd0b;border-radius:14px}
+#manual-meal-modal>.monolith-card{max-height:94dvh;overflow-y:auto}
+#bc-watch label{cursor:pointer}#bc-watch input[type=checkbox]{accent-color:#ad84ff;width:17px;height:17px;vertical-align:middle}
+#bc-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));column-gap:20px}
+#bc-watch summary{padding:10px 0;font-size:13px}
+#bc-watch .bc-row{border:0;color:#e7cc94;flex-wrap:wrap}
+#bc-watch label{display:block;line-height:1.6}
+#bc-watch .bc-fields label{min-width:0;font-size:12px}
+.watchbar{height:6px;background:#343143;overflow:hidden;border-radius:8px;margin:6px 0}
+.watchbar span{display:block;height:100%;background:linear-gradient(90deg,#764ac6,#c6a0ff)}
+#watch-split{background:#a37cf3}#watch-rest{background:#e4be78}
+#watch-detail{color:#d7d1e4;font-size:12px;line-height:1.65;margin-top:8px}
+#bc-watch [hidden]{display:none}
+#bc-coverage,#bc-count{color:#d5b6ff;font:500 13px monospace}
+</style>
 </head>
 <body class="min-h-screen font-sans antialiased selection:bg-pneuma-core/30 selection:text-gold-pale pb-20 md:pb-12">
 
@@ -475,7 +510,7 @@ License: GPL-2.0+
             <path d="M1 10Q20 -7 39 10Q20 27 1 10Z" stroke="currentColor"/>
             <circle cx="20" cy="10" r="4" fill="currentColor"/>
           </svg>
-          BLACKMORA · EX-01 KAIRÉON <span id="app-version-badge" class="text-zinc-400">v2.5.1</span>
+          BLACKMORA · EX-01 KAIRÉON <span id="app-version-badge" class="text-zinc-400">v2.8.0</span>
         </p>
         <h1>BioCore</h1>
         <p id="kai-deck-subtitle" class="kai-deck">Núcleo de alimentación y telemetría biológica</p>
@@ -544,6 +579,11 @@ License: GPL-2.0+
         <a href="#actividad">Actividad <strong id="nav-ex">0 sesiones</strong></a>
       </nav>
 
+<details class="monolith-card p-5 bc" open>
+<summary><b>Rutina Base</b><span id="bc-count"></span></summary>
+<div id="bc-items"></div>
+<small>Solo polvo · 6 g ≈ 1 cucharadita, 15 g ≈ 1 cucharada. Azúcares añadidos estimados en 1,6 y 4,1 g respectivamente. Registra el líquido aparte.</small>
+</details>
       <!-- 3. Balance Energético, Macronutrientes y Actividad Física (Ancho completo) -->
       <section class="energy-panel monolith-card p-5 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -783,6 +823,25 @@ License: GPL-2.0+
             </div>
           </div>
 
+<div class="bc" id="bc-watch">
+<div class="bc-row"><b>Reloj diario</b><small id="bc-source"></small></div>
+<div class="bc-fields"><label>Pasos<input id="bc-steps" type="number" min="0" inputmode="numeric" placeholder="—"></label><label>kcal activas<input id="bc-kcal" type="number" min="0" inputmode="decimal" placeholder="—"></label></div>
+<div class="bc-row"><span id="watch-goal"></span><span id="watch-distance"></span></div>
+<div class="watchbar"><span id="watch-progress"></span></div>
+<div id="watch-detail"></div>
+<details id="watch-extra"><summary>Desglose y opciones</summary>
+<div class="watchbar" id="watch-split"><span id="watch-rest"></span></div>
+<small>Dorado · reposo &nbsp; / &nbsp; Violeta · actividad</small>
+<div class="bc-fields"><label>Distancia · km<input type="number" min="0" step="any" inputmode="decimal" id="watch-distance_km" placeholder="—"></label><label>Ejercicio · min<input type="number" min="0" step="any" inputmode="decimal" id="watch-exercise_minutes" placeholder="—"></label><label>Total · kcal<input type="number" min="0" step="any" inputmode="decimal" id="watch-total_kcal" placeholder="—"></label><label>Reposo · kcal<input type="number" min="0" step="any" inputmode="decimal" id="watch-resting_kcal" placeholder="—"></label><label>Horas de pie<input type="number" min="0" step="any" inputmode="decimal" id="watch-stand_hours" placeholder="—"></label><label>Pisos subidos<input type="number" min="0" step="any" inputmode="decimal" id="watch-floors" placeholder="—"></label></div>
+<label><input type="checkbox" id="bc-included" checked> El reloj incluye mis sesiones</label>
+<label><input type="checkbox" id="bc-fixed"> Mantener fija la meta de kcal de esta fecha</label>
+<label><input type="checkbox" id="watch-complete"> El reloj cubre el día completo</label>
+<small>Para estimar el balance, confirma la jornada del reloj y cierra la alimentación. Las sesiones fuera del reloj se añaden una sola vez.</small>
+</details>
+
+
+<div class="bc-actions"><button onclick="saveWatch()">Guardar resumen</button><button id="bc-remove" onclick="saveWatch(true)">Quitar reloj</button></div>
+</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button onclick="requestRestDay()" data-ex="Descanso" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Descanso</button>
             <button onclick="addExerciseSession('Caminata', 180, 'low')" data-ex="Caminata" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">+ Caminata (+180)</button>
@@ -869,7 +928,7 @@ License: GPL-2.0+
       <details class="monolith-card p-5 sm:p-6">
         <summary class="flex items-center justify-between gap-2 cursor-pointer select-none">
           <div>
-            <h2>Radar de Micronutrientes (% IDR)</h2>
+            <h2>Radar de Micronutrientes <span id="bc-coverage"></span></h2>
             <p class="text-xs text-zinc-400">16 vitaminas y minerales · Toca para desplegar el detalle</p>
           </div>
           <span id="micros-summary-pill" class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-obsidian-deep border border-gold-dim text-gold-pale/80 shrink-0">Ver detalle ▾</span>
@@ -1095,6 +1154,7 @@ License: GPL-2.0+
             <input type="number" id="m-fat" placeholder="12" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono focus:border-amber-400 focus:outline-none">
           </div>
         </div>
+<div class="bc-fields"><label>Fibra (g)<input type="number" min="0" step="any" id="m-fiber" placeholder="Opcional"></label><label>Azúc. añadidos (g)<input type="number" min="0" step="any" id="m-sugar" placeholder="Opcional"></label></div>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
@@ -1158,6 +1218,8 @@ License: GPL-2.0+
             <option value="active">Activo (6–7 días o trabajo físico)</option>
           </select>
         </div>
+        <div class="bc-fields"><label>Meta de pasos<input id="cfg-steps" type="number" min="1" value="8000"></label>
+<label><input style="width:18px;min-height:20px" type="checkbox" id="cfg-fixed" checked> Meta fija de kcal para nuevos días</label></div>
         <label class="flex items-center gap-2.5 p-2.5 bg-obsidian-deep border border-gold-dim cursor-pointer select-none">
           <input type="checkbox" id="cfg-dryclimate" onchange="updateSettingsPreview()" class="accent-[#8B5CF6] w-4 h-4">
           <span class="text-zinc-200">Clima seco / altura <span class="text-pneuma-glow font-mono">(+500 ml agua)</span></span>
@@ -1230,7 +1292,7 @@ License: GPL-2.0+
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gold-dim">
-        <span class="text-[10px] font-mono text-zinc-500">Kairéon BioCore v2.5.1 · Schema v2</span>
+        <span class="text-[10px] font-mono text-zinc-500">Kairéon BioCore v2.8.0 · Schema v2</span>
         <div class="flex items-center gap-2">
           <button onclick="closeModal('settings-modal')" class="px-4 py-2 bg-obsidian-deep text-zinc-400 text-xs">Cerrar</button>
           <button onclick="saveProfileSettings()" class="px-5 py-2 bg-gold-pale text-[#060609] font-bold text-xs">Guardar Perfil</button>
@@ -1363,7 +1425,7 @@ License: GPL-2.0+
   <!-- ==================== JAVASCRIPT CORE ==================== -->
   <script>
     // 0. VERSIONADO KAIRÉON BIOCORE
-    const APP_VERSION = '2.5.1';
+    const APP_VERSION = '2.8.0';
     const SCHEMA_VERSION = 2;
 
     // 1. CONFIGURACIÓN BIOMÉTRICA Y 16 MICRONUTRIENTES ADAPTABLES POR SEXO
@@ -1578,7 +1640,7 @@ License: GPL-2.0+
     let expandedMicroKey = null;
 
     const MICRO_ALIAS_MAP = {
-      b12: 'b12', vitK: 'vitK', vitC: 'vitC',
+      vitB12:'b12', b12: 'b12', vitK: 'vitK', vitC: 'vitC',
       vitD3: 'vitD3', vitD: 'vitD3', d3: 'vitD3',
       zinc: 'zinc',
       sodio: 'sodio', sodium: 'sodio',
@@ -1595,6 +1657,259 @@ License: GPL-2.0+
       fibra: 'fibra', fiber: 'fibra',
       azucares: 'azucares', azucares_anadidos: 'azucares', addedSugar: 'azucares', sugar: 'azucares'
     };
+
+    // Las fuentes locales se calculan al leer el día. Nunca se suman sobre su propio resultado.
+    const el=id=>document.getElementById(id);
+    const roundBC=n=>Math.round(n*1e8)/1e8;
+    const routines={
+      creatina:{name:'Creatina monohidratada',dose:'5 g',kcal:0},
+      magnesio:{name:'Bisglicinato de magnesio',dose:'2 comprimidos',micros:{magnesio:270}},
+      fibra:{name:'Simi Fibra con Cacao',dose:'6 g',kcal:24.42,protein:.8,carbs:4.4,fat:.4,micros:{fibra:2.1,azucares:1.6,sodio:10.8}},
+      te:{name:'Té verde',dose:'450 ml · taza roja',type:'infusión',ml:450,kcal:2,micros:{potasio:35,magnesio:5}},
+      kefir:{name:'Kéfir casero',dose:'200 ml',type:'probiótico',ml:200,kcal:127,protein:6.8,carbs:6.7,fat:7.3,
+        micros:{calcio:233,potasio:300,b12:.7,magnesio:22,sodio:90,vitA:60,zinc:.8,colina:30}}
+    };
+    function routineItem(day,key){
+      const item=routines[key];
+      return {type:'suplemento',...item,key,...(key==='fibra' && day?.routine?.grams===15 ?
+        {dose:'15 g',kcal:61.1,protein:2,carbs:11,fat:1,micros:{fibra:5.1,azucares:4.1,sodio:27}}:{})};
+    }
+    function activeRoutine(day){
+      return Object.keys(routines).filter(k=>day?.routine?.[k]===true).map(k=>routineItem(day,k));
+    }
+    function energyItems(day){
+      return [...(day?.meals||[]),...(day?.supplements||[]),...activeRoutine(day)].filter(i=>i.kcal!=null)
+        .map(i=>({kcal:+i.kcal||0,protein:+i.protein||0,carbs:+i.carbs||0,fat:+i.fat||0}));
+    }
+    function combineMicros(...sources){
+      const result=buildEmptyMicros();
+      for(const src of sources) for(const k of ALL_MICRO_KEYS){
+        if(src?.[k]!=null) result[k]=roundBC((result[k]??0)+Number(src[k]));
+      }
+      return result;
+    }
+    function localMicros(day){
+      return combineMicros(...activeRoutine(day).map(r=>r.micros),...(day?.meals||[]).map(m=>m.localMicros));
+    }
+    function consolidate(day){
+      day.baseMicros ??= {...day.micros};
+      day.micros=combineMicros(day.baseMicros,localMicros(day));
+      day.microCount=MICRO_CONFIG.filter(m=>day.micros[m.key]!=null).length;
+      day.microsCoverage=day.microCount===16?'complete':day.microCount?'partial':'none';
+      recalcDayWater(day);
+    }
+    function editRoutine(key){
+      const day=getOrCreateDayForWrite(currentDate);
+      const r=day.routine??={};
+      if(key==='grams'){
+        r.grams=Number(el('bc-grams').value);
+        if(!r.fibra){saveState();renderAll();return}
+      }else{
+        r[key]=!r[key];
+        if(routines[key].ml){
+          day.hydrationLog=day.hydrationLog.filter(h=>h.id!=='routine_'+key);
+          if(r[key]) day.hydrationLog.push({id:'routine_'+key,label:routines[key].name,ml:routines[key].ml,source:'routine',time:new Date().toTimeString().slice(0,5)});
+        }
+      }
+      day.foodClosed=false;
+      consolidate(day);saveState();renderAll();
+    }
+    const watchFields={steps:'Pasos',active_kcal:'kcal activas',distance_km:'Distancia (km)',exercise_minutes:'Ejercicio (min)',total_kcal:'Gasto total (kcal)',resting_kcal:'Reposo (kcal)',stand_hours:'Horas de pie',floors:'Pisos subidos'};
+    const watchInput=k=>el(k==='steps'?'bc-steps':k==='active_kcal'?'bc-kcal':'watch-'+k);
+    const wf=n=>n==null?'—':n.toLocaleString('es-CL',{maximumFractionDigits:2});
+    function readWatch(a){
+      const r={};
+      if(!a||typeof a!=='object')throw Error('Actividad inválida');
+      if(a.date!=null){
+        if(typeof a.date!=='string'||a.date!==currentDate)throw Error('Reloj · Revisa la fecha. Selecciona '+String(a.date).slice(0,10)+' antes de importar.');
+        r.date=a.date;
+      }
+      if(a.source)r.source=String(a.source).slice(0,40);
+      for(const k of Object.keys(watchFields)){
+        const v=a[k];
+        if(v==null||v==='')continue;
+        if(!['number','string'].includes(typeof v)||!String(v).trim()||!Number.isFinite(+v)||+v<0||+v>Number.MAX_SAFE_INTEGER||k==='stand_hours'&&+v>24||k==='exercise_minutes'&&+v>1440)throw Error('Reloj · Revisa '+watchFields[k]);
+        r[k]=k==='distance_km'?roundBC(+v):Math.round(+v);
+      }
+      if(!Object.keys(watchFields).some(k=>r[k]!=null))throw Error('Reloj · Ingresa al menos una métrica.');
+      for(const k of ['includes_sessions','day_complete']){
+        if(a[k]==null)continue;
+        if(typeof a[k]!=='boolean')throw Error('Reloj · Revisa '+k);
+        r[k]=a[k];
+      }
+      return r;
+    }
+    function mergeWatch(old,patch){
+      const prior=old||{};
+      if(prior.source&&patch.source&&!['Manual','Reloj'].includes(prior.source)&&prior.source.toLowerCase()!==patch.source.toLowerCase()){
+        if(!confirm('La fuente del reloj cambió. ¿Reemplazar el resumen de esta fecha sin mezclar los dispositivos?'))throw Error('Reloj · Se conservó el resumen anterior.');
+        return mergeWatch(null,patch);
+      }
+      const next={source:'Reloj',includes_sessions:true,...prior,...patch};
+      const changed=['active_kcal','total_kcal','resting_kcal'].some(k=>patch[k]!=null&&prior[k]!=null&&patch[k]!==prior[k]);
+      if(changed){
+        if(patch.day_complete==null)next.day_complete=false;
+        for(const k of ['resting_kcal','total_kcal'])if(patch[k]==null)delete next[k];
+      }
+      if(next.total_kcal!=null&&((next.active_kcal??0)>next.total_kcal||(next.resting_kcal??0)>next.total_kcal||
+        (next.active_kcal!=null&&next.resting_kcal!=null&&Math.abs(next.total_kcal-next.active_kcal-next.resting_kcal)>1)))
+        throw Error('Reloj · Las kcal no coinciden. Revisa total, reposo y actividad.');
+      return next;
+    }
+    function watchStats(d){
+      const a=d?.activity_summary||{};
+      const total=a.total_kcal??(a.resting_kcal!=null&&a.active_kcal!=null?a.resting_kcal+a.active_kcal:null);
+      const rest=a.resting_kcal??(total!=null&&a.active_kcal!=null?total-a.active_kcal:null);
+      const extra=a.active_kcal!=null?getDayExerciseKcal(d)-a.active_kcal:0;
+      const eligible=d?.foodClosed&&d.meals.length&&a.day_complete&&total!=null&&a.active_kcal!=null;
+      const balance=eligible?Math.round(energyItems(d).reduce((s,m)=>s+m.kcal,0)-total-extra):null;
+      const parts=[];
+      if(rest!=null)parts.push(wf(rest)+' kcal en reposo'+(a.resting_kcal==null?' (calculadas)':''));
+      if(total!=null)parts.push(wf(total)+' kcal totales del reloj');
+      if(extra)parts.push('+'+wf(extra)+' kcal fuera del reloj');
+      if(a.exercise_minutes!=null)parts.push(wf(a.exercise_minutes)+' min de ejercicio');
+      if(a.stand_hours!=null)parts.push(wf(a.stand_hours)+' h con movimiento');
+      if(a.floors!=null)parts.push(wf(a.floors)+' pisos');
+      if(balance!=null)parts.push('Balance estimado '+(balance>0?'+':'')+wf(balance)+' kcal');
+      return {rest,total,balance,detail:parts.join(' · ')};
+    }
+    function renderWatch(d){
+      const a=d?.activity_summary||{},s=watchStats(d),goal=appState.profile.stepGoal||8000;
+      for(const k of Object.keys(watchFields))watchInput(k).value=a[k]??'';
+      el('bc-fixed').checked=d?.fixedEnergyGoal??appState.profile.fixedDefault??true;
+      el('bc-included').checked=a.includes_sessions??true;
+      el('watch-complete').checked=!!a.day_complete;
+      el('bc-remove').hidden=!d?.activity_summary;
+      el('bc-source').textContent=(a.source||'Manual')+' · '+(a.day_complete?'Día completo':'Parcial');
+      el('watch-distance').textContent=a.distance_km==null?'':wf(a.distance_km)+' km';
+      el('watch-goal').textContent=wf(a.steps)+' / '+wf(goal)+' pasos';
+      el('watch-progress').style.width=Math.min(100,(a.steps||0)*100/goal)+'%';
+      el('watch-detail').textContent=[s.detail,d?.activity_summary?(d.fixedEnergyGoal?'Meta fija':'Meta ajustada por actividad'):null].filter(Boolean).join(' · ');
+      el('watch-split').hidden=!(s.total>0&&s.rest!=null);
+      el('watch-rest').style.width=(s.total?100*s.rest/s.total:0)+'%';
+      el('watch-extra').open=false;
+    }
+    function setFixedGoal(fixed){
+      const d=getOrCreateDayForWrite(currentDate);
+      d.fixedEnergyGoal=fixed;saveState();renderAll();
+    }
+    function saveWatch(clear=false){
+      try{
+        let a=null;
+        if(!clear){
+          const raw={source:appState.days[currentDate]?.activity_summary?.source||'Manual',includes_sessions:el('bc-included').checked,day_complete:el('watch-complete').checked};
+          for(const k of Object.keys(watchFields)){
+            if(watchInput(k).validity?.badInput)throw Error('Reloj · Revisa '+watchFields[k]);
+            raw[k]=watchInput(k).value;
+          }
+          if(!Object.keys(watchFields).some(k=>raw[k]!=='')&&!appState.days[currentDate]?.activity_summary){
+            setFixedGoal(el('bc-fixed').checked);return showToast('Preferencia de meta actualizada');
+          }
+          a=mergeWatch(null,readWatch(raw));
+        }
+        const d=getOrCreateDayForWrite(currentDate);
+        d.fixedEnergyGoal=el('bc-fixed').checked;
+        d.activity_summary=a;syncLegacyExerciseSummary(d);saveState();renderAll();
+        showToast(clear?'Resumen retirado. Sesiones conservadas.':'Actividad del día actualizada');
+      }catch(e){showToast(e.message,'rose')}
+    }
+    function setSessionExtra(index,value){
+      const d=getOrCreateDayForWrite(currentDate);
+      d.exerciseSessions[index].outsideWatch=value;syncLegacyExerciseSummary(d);saveState();renderAll();
+    }
+    function watchWeek(dates){
+      const entries=dates.filter(i=>i<=getLocalISODate(new Date())).map(i=>appState.days[i]).filter(d=>d?.activity_summary);
+      const list=k=>entries.map(d=>d.activity_summary[k]).filter(n=>n!=null);
+      const sum=l=>l.reduce((a,b)=>a+b,0);
+      const avg=l=>Math.round(sum(l)/l.length);
+      const steps=list('steps'),km=list('distance_km'),active=list('active_kcal');
+      const balances=entries.map(d=>watchStats(d).balance).filter(n=>n!=null);
+      return [steps.length?wf(avg(steps))+' pasos/día ('+steps.length+' d)':'',km.length?wf(sum(km))+' km acumulados':'',
+        active.length?wf(avg(active))+' kcal activas/día ('+active.length+' d)':'',
+        entries.length?'Balance estimado '+(balances.length?wf(avg(balances))+' kcal/día':'pendiente')+' · '+balances.length+' de '+entries.length+' días con cierre y gasto completo':''].filter(Boolean).join(' · ');
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    function renderBC(d){
+      const active=activeRoutine(d);
+      el('bc-count').textContent=active.length+' / 5';
+      el('bc-items').innerHTML=Object.keys(routines).map(k=>{
+        const r=routineItem(d,k);
+        const dose=k==='fibra'?'<select id="bc-grams" aria-label="Porción de Simi Fibra" onchange="editRoutine(\'grams\')"><option value="6">6 g</option><option value="15">15 g</option></select>':'';
+        const info=k==='fibra'?r.kcal+' kcal · '+r.micros.fibra+' g fibra':r.dose;
+        return '<div class="bc-row"><button role="switch" aria-checked="'+!!d?.routine?.[k]+'" onclick="editRoutine(\''+k+'\')"><i></i><span>'+r.name+'<small>'+info+'</small></span></button>'+dose+'</div>';
+      }).join('');
+      el('bc-grams').value=d?.routine?.grams||6;
+      renderWatch(d);
+
+
+
+
+
+
+      el('bc-coverage').textContent=(d?.microCount||0)+'/16';
+    }
+    function normalizeReport(data){
+      Object.defineProperty(data,"originalFP",{value:computeContentFingerprint(data)});
+      if(data.includes_local!=null&&typeof data.includes_local!=='boolean')throw Error('includes_local inválido');
+      const incoming=data.micros??{};
+      if(Array.isArray(incoming)||typeof incoming!=='object') throw Error('Micros inválidos');
+      const conflicts=[];
+      const normalized={};
+      for(const k of ALL_MICRO_KEYS){
+        const official=k==='b12'?'vitB12':k==='omega3'?'omega_3':k;
+        const keys=[...new Set([official,...Object.keys(MICRO_ALIAS_MAP).filter(a=>MICRO_ALIAS_MAP[a]===k)])];
+        for(const key of keys){
+          const v=incoming[key];
+          if(v==null)continue;
+          if(!['number','string'].includes(typeof v)||!String(v).trim()||!Number.isFinite(+v)||+v<0) throw Error('Cantidad inválida');
+          if(normalized[k]==null) normalized[k]=+v;
+          else if(normalized[k]!==+v) conflicts.push(official);
+        }
+      }
+      if(data.micros_scope!=='complete'){
+        for(const k of ['fibra','azucares']){
+          if(normalized[k]!=null)continue;
+          const vals=(data.meals||[]).map(m=>m[k]??m.micros?.[k]).filter(v=>v!=null);
+          if(vals.some(v=>!['string','number'].includes(typeof v)||!String(v).trim()||!Number.isFinite(+v)||+v<0))throw Error('Cantidad inválida');
+          if(vals.length)normalized[k]=roundBC(vals.reduce((s,v)=>s+Number(v),0));
+        }
+      }
+      if(data.micros||Object.keys(normalized).length)data.micros=normalized;
+      if(data.activity_summary)data.activity_summary=readWatch(data.activity_summary);
+      Object.defineProperty(data,'conflicts',{value:[...new Set(conflicts)]});
+      return data;
+    }
+    function closingBase(day,data){
+      const next={...(day?.baseMicros??day?.micros??buildEmptyMicros())};
+      const local=localMicros(day);
+      for(const [k,v] of Object.entries(data.micros||{})){
+        next[k]=data.includes_local===true&&local[k]!=null?Math.max(0,roundBC(v-local[k])):v;
+      }
+      return next;
+    }
 
     function canonicalizeJSON(value) {
       if (value === null || typeof value !== 'object') {
@@ -1625,7 +1940,9 @@ License: GPL-2.0+
 
     function getDayExerciseKcal(day) {
       if (!day || !Array.isArray(day.exerciseSessions)) return 0;
-      return day.exerciseSessions.reduce((sum, s) => sum + (Math.max(0, Number(s.kcal) || 0)), 0);
+      const a=day.activity_summary,watch=a?.active_kcal??0;
+      return watch+day.exerciseSessions.reduce((sum,s)=>sum+(a?.active_kcal!=null&&a.includes_sessions!==false&&!s.outsideWatch?0:Math.max(0,Number(s.kcal)||0)),0);
+
     }
 
     function recalcDayWater(day) {
@@ -1641,11 +1958,11 @@ License: GPL-2.0+
     function syncLegacyExerciseSummary(day) {
       if (!day) return;
       const sessions = Array.isArray(day.exerciseSessions) ? day.exerciseSessions : [];
-      if (sessions.length > 0) {
+      if (sessions.length > 0 || day.activity_summary?.active_kcal>0) {
         const totalKcal = getDayExerciseKcal(day);
         const hasHigh = sessions.some(s => s.intensity === 'high');
         day.exercise = {
-          name: sessions.map(s => s.name).join(' + '),
+          name: sessions.map(s => s.name).join(' + ')||'Reloj',
           kcal: totalKcal,
           intensity: hasHigh ? 'high' : 'low',
           explicit: true
@@ -1747,6 +2064,7 @@ License: GPL-2.0+
         micros: buildEmptyMicros(),
         microsCoverage: 'none', // 'none' | 'partial' | 'complete'
         importFingerprints: [],
+        fixedEnergyGoal:appState.profile.fixedDefault??true,
         targetsSnapshot: withSnapshot ? createCurrentSnapshot() : null
       };
     }
@@ -1802,6 +2120,7 @@ License: GPL-2.0+
             return {
               id: s.id || ('ex_mig_' + idx + '_' + kcal),
               name,
+              outsideWatch:s.outsideWatch===true,
               kcal,
               intensity,
               time: s.time || ''
@@ -1839,6 +2158,10 @@ License: GPL-2.0+
         : [];
 
       // Normalizar micronutrientes (null = sin dato, 0 = cero explícito)
+      if(day.micros){
+        if(day.micros.b12==null&&day.micros.vitB12!=null)day.micros.b12=day.micros.vitB12;
+        if(day.micros.omega3==null&&day.micros.omega_3!=null)day.micros.omega3=day.micros.omega_3;
+      }
       const normalizedMicros = buildEmptyMicros();
       let hasAnyMicro = false;
       if (day.micros && typeof day.micros === 'object') {
@@ -1859,6 +2182,7 @@ License: GPL-2.0+
         day.microsCoverage = hasAnyMicro ? 'partial' : 'none';
       }
 
+      consolidate(day);
       if (day.targetsSnapshot === undefined) {
         day.targetsSnapshot = null;
       }
@@ -1913,6 +2237,7 @@ License: GPL-2.0+
         age: Number(p.age) || 37,
         height: Number(p.height) || 173,
         weight: Number(p.weight) || 79,
+        stepGoal:Number(p.stepGoal)||8000,fixedDefault:p.fixedDefault??true,
         activityLevel: ACTIVITY_FACTORS[p.activityLevel] ? p.activityLevel : 'moderate',
         dryClimate: p.dryClimate !== undefined ? Boolean(p.dryClimate) : isLegacyV1,
         manualKcal: p.manualKcal ? Number(p.manualKcal) : null,
@@ -1924,7 +2249,7 @@ License: GPL-2.0+
       };
 
       const days = parsed.days || {};
-      Object.keys(days).forEach(k => normalizeLegacyDay(days[k]));
+      Object.keys(days).forEach(k=>{normalizeLegacyDay(days[k]);days[k].fixedEnergyGoal??=false;});
 
       return {
         schemaVersion: 2,
@@ -1983,6 +2308,7 @@ License: GPL-2.0+
 
     function saveState() {
       try {
+        if(appState.days[currentDate])consolidate(appState.days[currentDate]);
         localStorage.setItem('kaireon_biocore_v1', JSON.stringify(appState));
       } catch (e) {
         console.error('Error guardando estado:', e);
@@ -2176,6 +2502,7 @@ License: GPL-2.0+
       normalizeLegacyDay(day);
       const idx = day.hydrationLog.findIndex(e => e.id === entryId);
       if (idx === -1) return;
+      if(entryId.startsWith('routine_'))return editRoutine(entryId.slice(8));
       const [removed] = day.hydrationLog.splice(idx, 1);
       recalcDayWater(day);
       saveState();
@@ -2196,6 +2523,7 @@ License: GPL-2.0+
           : 'No hay bebidas registradas para quitar', 'gold');
         return;
       }
+      if(day.hydrationLog.at(-1).source==='routine')return removeHydrationEntry(day.hydrationLog.at(-1).id);
       const removed = day.hydrationLog.pop();
       recalcDayWater(day);
       saveState();
@@ -2285,7 +2613,12 @@ License: GPL-2.0+
     function removeSupplement(index) {
       const day = appState.days[currentDate];
       if (!day) return;
-      day.supplements.splice(index, 1);
+      if(index>=day.supplements.length)return editRoutine(activeRoutine(day)[index-day.supplements.length].key);
+      const [removed]=day.supplements.splice(index, 1);
+      if(removed?.kcal||removed?.importMicros)day.foodClosed=false;
+      if(removed?.importMicros)for(const [k,v] of Object.entries(removed.importMicros)){
+        if(day.baseMicros[k]!=null)day.baseMicros[k]=day.baseMicros[k]<=v?null:roundBC(day.baseMicros[k]-v);
+      }
       saveState();
       renderAll();
       showToast('Elemento retirado de Suplementos y Probióticos', 'gold');
@@ -2312,6 +2645,11 @@ License: GPL-2.0+
       const protein = parseFloat(document.getElementById('m-prot').value) || 0;
       const carbs = parseFloat(document.getElementById('m-carb').value) || 0;
       const fat = parseFloat(document.getElementById('m-fat').value) || 0;
+      const localMicros={};
+      for(const [id,k] of [['m-fiber','fibra'],['m-sugar','azucares']]){
+        if(!el(id).validity.valid)return showToast('Revisa fibra y azúcares','rose');
+        if(el(id).value!=='')localMicros[k]=Number(el(id).value);
+      }
       const time = document.getElementById('m-time').value || new Date().toTimeString().slice(0, 5);
 
       if (!name || kcal <= 0 || [protein, carbs, fat].some(n => n < 0)) {
@@ -2323,12 +2661,12 @@ License: GPL-2.0+
       day.meals.push({
         id: 'meal_' + Date.now(),
         name, time, kcal, protein, carbs, fat,
-        notes: 'Ingreso manual'
+        localMicros,notes: 'Ingreso manual'
       });
       markMealChange(day);
 
 
-      ['m-name', 'm-kcal', 'm-prot', 'm-carb', 'm-fat'].forEach(id => document.getElementById(id).value = '');
+      ['m-name', 'm-kcal', 'm-prot', 'm-carb', 'm-fat','m-fiber','m-sugar'].forEach(id => document.getElementById(id).value = '');
       closeModal('manual-meal-modal');
       saveState();
       renderAll();
@@ -2338,7 +2676,10 @@ License: GPL-2.0+
     function deleteMeal(index) {
       const day = appState.days[currentDate];
       if (!day) return;
-      day.meals.splice(index, 1);
+      const [deleted]=day.meals.splice(index,1);
+      if(deleted?.importMicros)for(const [k,v] of Object.entries(deleted.importMicros)){
+        if(day.baseMicros[k]!=null)day.baseMicros[k]=day.baseMicros[k]<=v?null:roundBC(day.baseMicros[k]-v);
+      }
       markMealChange(day);
       saveState();
       renderAll();
@@ -2390,16 +2731,17 @@ License: GPL-2.0+
     function parseIncomingReport(raw) {
       const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '');
       const data = JSON.parse(cleaned);
-      if (!data || typeof data !== 'object' || !['meals', 'supplements', 'hydration_items', 'hydration_ml', 'micros'].some(k => Object.prototype.hasOwnProperty.call(data, k))) {
+      if (!data || typeof data !== 'object' || !['meals', 'supplements', 'hydration_items', 'hydration_ml', 'micros','activity_summary'].some(k => Object.prototype.hasOwnProperty.call(data, k))) {
         throw new Error('Reporte sin registros reconocibles');
       }
       for (const key of ['meals', 'supplements', 'hydration_items']) {
         if (key in data && !Array.isArray(data[key])) throw new Error('Lista inválida');
       }
-      return data;
+      if('activity_summary' in data&&!data.activity_summary)throw Error('Actividad inválida');
+      return normalizeReport(data);
     }
 
-    function buildCompleteMicrosPreview(incomingMicros) {
+    function buildCompleteMicrosPreview(data) {
       const day = getDayForRead(currentDate);
       const currentMicros = day && day.micros ? day.micros : buildEmptyMicros();
       const metaByKey = {};
@@ -2409,14 +2751,7 @@ License: GPL-2.0+
       metaByKey.fibra = { label: 'Fibra', unit: 'g' };
       metaByKey.azucares = { label: 'Azúc. añadidos', unit: 'g' };
 
-      const normalizedIncoming = buildEmptyMicros();
-      Object.entries(incomingMicros || {}).forEach(([k, val]) => {
-        const targetKey = MICRO_ALIAS_MAP[k];
-        if (targetKey && val !== null && val !== undefined && val !== '') {
-          const num = Number(val);
-          if (!isNaN(num)) normalizedIncoming[targetKey] = num;
-        }
-      });
+      const normalizedIncoming=combineMicros(closingBase(day,data),localMicros(day));
 
       const diffs = [];
       ALL_MICRO_KEYS.forEach(k => {
@@ -2425,8 +2760,8 @@ License: GPL-2.0+
         if (prev === next) return;
         if (prev === null && next === null) return;
         const info = metaByKey[k] || { label: k, unit: '' };
-        const prevStr = prev === null ? 'Sin dato' : `${Math.round(prev * 10) / 10}`;
-        const nextStr = next === null ? 'Sin dato' : `${Math.round(next * 10) / 10} ${info.unit}`.trim();
+        const prevStr = prev === null ? 'Sin dato' : String(prev);
+        const nextStr = next === null ? 'Sin dato' : `${next} ${info.unit}`.trim();
         diffs.push(`${info.label}: ${prevStr} → ${nextStr}`);
       });
       return diffs;
@@ -2453,9 +2788,10 @@ License: GPL-2.0+
 
       try {
         const data = parseIncomingReport(raw);
+        if(data.activity_summary)apply.textContent='Actualizar actividad';
         if (data.micros_scope === 'complete') {
           apply.textContent = 'Actualizar totales de nutrientes';
-          const diffs = buildCompleteMicrosPreview(data.micros);
+          const diffs = buildCompleteMicrosPreview(data);
           const shown = diffs.slice(0, 6);
           const extra = diffs.length > 6 ? `<div>… y ${diffs.length - 6} nutriente(s) más</div>` : '';
           completePreview.innerHTML = shown.length > 0
@@ -2587,6 +2923,12 @@ License: GPL-2.0+
       const existingNorm = existing ? normalizeLegacyDay(existing) : null;
 
       // Confirmación detallada para Reemplazar todo el día
+      if(mode==='replace'){
+        try{
+          const candidate=parseIncomingReport(raw);
+          if(candidate.activity_summary&&!candidate.meals?.length&&!candidate.hydration_items?.length&&!candidate.hydration_ml&&!candidate.supplements?.length)mode='append';
+        }catch(e){showToast(e.message,'rose');return}
+      }
       if (mode === 'replace' && existingNorm && !options.confirmReplace) {
         const box = document.getElementById('import-replace-confirm-box');
         const txt = document.getElementById('import-replace-confirm-text');
@@ -2615,15 +2957,18 @@ License: GPL-2.0+
             showToast('Revisa el cierre: incluye al menos un nutriente con una cantidad válida.', 'rose');
             return;
           }
-          if (mode !== 'replace') mode = 'update_micros';
+          if(mode!=='replace'||(!data.meals?.length&&!data.hydration_items?.length&&!data.supplements?.length&&!data.hydration_ml))mode='update_micros';
         } else if (mode === 'update_micros') {
           showToast('Para actualizar los totales, pega el cierre diario de tu Gem.', 'rose');
           return;
         }
+        if(data.conflicts.length&&!confirm('Valores distintos para '+data.conflicts.join(', ')+'. Se usará la clave prioritaria. ¿Continuar?'))return;
         const fingerprint = computeContentFingerprint(data);
+        const onlyWatch=data.activity_summary&&!data.meals?.length&&!data.supplements?.length&&!data.hydration_items?.length&&!data.hydration_ml&&!Object.keys(data.micros||{}).length;
+        if(onlyWatch)mode='append';
 
         // Detección de duplicados en la misma fecha (cuando no es replace ni decisión explícita)
-        if (mode === 'append' && !options.allowDuplicate && existingNorm && existingNorm.importFingerprints.includes(fingerprint)) {
+        if (mode === 'append' && !options.allowDuplicate && existingNorm && !onlyWatch && [fingerprint,data.originalFP].some(fp=>existingNorm.importFingerprints.includes(fp))) {
           const dupBox = document.getElementById('import-duplicate-box');
           if (dupBox) dupBox.classList.remove('hidden');
           showToast('Este reporte ya se aplicó a esta fecha', 'gold');
@@ -2641,25 +2986,17 @@ License: GPL-2.0+
         let updatedMicrosCount = 0;
 
         if (mode === 'update_micros') {
-          // Solo sustituye los totales diarios de nutrientes; conserva comidas, líquidos, suplementos y ejercicio
-          baseDay.micros = buildEmptyMicros();
-          if (data.micros && typeof data.micros === 'object') {
-            Object.entries(data.micros).forEach(([key, val]) => {
-              const targetKey = MICRO_ALIAS_MAP[key];
-              if (targetKey && val !== null && val !== undefined && val !== '') {
-                const num = Number(val);
-                if (!isNaN(num)) {
-                  baseDay.micros[targetKey] = num;
-                  updatedMicrosCount++;
-                }
-              }
-            });
+          if(data.includes_local==null&&Object.entries(localMicros(baseDay)).some(([k,v])=>v!=null&&data.micros[k]!=null)){
+            if(!confirm('Este cierre no indica si incluye la rutina o los nutrientes manuales. Acepta solo si los excluye. Si ya los incluye, cancela y añade "includes_local": true al JSON.'))return;
           }
-          baseDay.microsCoverage = 'complete';
-          baseDay.nutrientReviewPending = false;
+          baseDay.baseMicros=closingBase(baseDay,data);
+          updatedMicrosCount=Object.keys(data.micros).length;
+          baseDay.nutrientReviewPending=false;
+
         } else {
           if (mode === 'replace') {
             baseDay.meals = [];
+            baseDay.routine={};baseDay.foodClosed=false;baseDay.baseMicros=buildEmptyMicros();
             baseDay.supplements = [];
             baseDay.water = 0;
             baseDay.legacyWater = 0;
@@ -2672,6 +3009,16 @@ License: GPL-2.0+
 
           if (Array.isArray(data.meals) && data.meals.length > 0) {
             data.meals.forEach((m, idx) => {
+              const matching=data.supplements?.find(x=>m.name&&x.name?.trim().toLowerCase()===m.name.trim().toLowerCase());
+              if(matching){
+                for(const key of ['kcal','protein','carbs','fat'])matching[key]??=m[key];
+                return;
+              }
+              if(/^(suplemento|supplement|fermento|probi[oó]tico|infusi[oó]n)$/i.test(m.type||'')){
+                data.supplements??=[];
+                if(!data.supplements.some(x=>x.name===m.name))data.supplements.push(m);
+                return;
+              }
               const kcal = Math.max(0, Number(m.kcal) || 0);
               const mealName = m.name || 'Ingesta sincronizada';
               if (addedMeals === 0) singleMealName = mealName;
@@ -2679,6 +3026,7 @@ License: GPL-2.0+
               addedMealsKcal += kcal;
               baseDay.meals.push({
                 id: 'meal_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
+                importMicros:data.meals.length===1&&!data.supplements?.length?data.micros:null,
                 name: mealName,
                 time: m.time || new Date().toTimeString().slice(0, 5),
                 kcal,
@@ -2725,6 +3073,8 @@ License: GPL-2.0+
               if (s && s.name) {
                 addedSups++;
                 baseDay.supplements.push({
+                  importMicros:!addedMeals&&data.supplements.length===1?data.micros:null,
+                  kcal:Math.max(0,+s.kcal||0),protein:Math.max(0,+s.protein||0),carbs:Math.max(0,+s.carbs||0),fat:Math.max(0,+s.fat||0),
                   name: s.name,
                   dose: s.dose || '',
                   type: (s.type || 'suplemento').toLowerCase()
@@ -2733,33 +3083,14 @@ License: GPL-2.0+
             });
           }
 
-          // Mapeo flexible de 16 micronutrientes + fibra y azúcares añadidos
-          if (data.micros && typeof data.micros === 'object') {
-            const incomingScope = data.micros_scope === 'complete' ? 'complete' : 'partial';
-            if (mode === 'replace' || incomingScope === 'complete') {
-              baseDay.micros = buildEmptyMicros();
-            }
-            Object.entries(data.micros).forEach(([key, val]) => {
-              const targetKey = MICRO_ALIAS_MAP[key];
-              if (targetKey && val !== null && val !== undefined && val !== '') {
-                const num = Number(val);
-                if (!isNaN(num)) {
-                  updatedMicrosCount++;
-                  if (mode === 'replace' || incomingScope === 'complete' || baseDay.micros[targetKey] === null) {
-                    baseDay.micros[targetKey] = num;
-                  } else {
-                    baseDay.micros[targetKey] = Math.round((baseDay.micros[targetKey] + num) * 100) / 100;
-                  }
-                }
-              }
-            });
-
-            if (updatedMicrosCount > 0 || incomingScope === 'complete') {
-              baseDay.microsCoverage = incomingScope;
-              if (incomingScope === 'complete') baseDay.nutrientReviewPending = false;
-            }
-          }
+          updatedMicrosCount=Object.keys(data.micros||{}).length;
+          baseDay.baseMicros=combineMicros(baseDay.baseMicros??baseDay.micros,data.micros);
+          if(addedSups||updatedMicrosCount)baseDay.foodClosed=false;
         }
+        if(data.activity_summary)baseDay.activity_summary=mergeWatch(baseDay.activity_summary,data.activity_summary);
+        syncLegacyExerciseSummary(baseDay);
+        consolidate(baseDay);
+        if(baseDay.microCount===16)baseDay.nutrientReviewPending=false;
 
         if (!baseDay.importFingerprints.includes(fingerprint)) {
           baseDay.importFingerprints.push(fingerprint);
@@ -2781,8 +3112,9 @@ License: GPL-2.0+
           updatedMicrosCount,
           isCompleteUpdate: mode === 'update_micros'
         });
-        showToast(toastMsg, 'gold');
+        showToast(onlyWatch?'Actividad actualizada':toastMsg,'gold');
       } catch (err) {
+        if(String(err.message).startsWith('Reloj ·'))return showToast(err.message,'rose');
         console.error(err);
         showToast('Formato JSON inválido. Corrige el bloque y vuelve a intentar.', 'rose');
       } finally {
@@ -2828,6 +3160,7 @@ License: GPL-2.0+
       p.age = parseInt(document.getElementById('cfg-age').value, 10) || 30;
       p.height = parseInt(document.getElementById('cfg-height').value, 10) || 170;
       p.weight = parseFloat(document.getElementById('cfg-weight').value) || 70;
+      p.stepGoal=Math.max(1,Math.round(Number(el('cfg-steps').value)||8000));p.fixedDefault=el('cfg-fixed').checked;
       p.activityLevel = document.getElementById('cfg-activity').value || 'moderate';
       p.dryClimate = document.getElementById('cfg-dryclimate').checked;
 
@@ -2867,16 +3200,19 @@ License: GPL-2.0+
         `    { "name": "Magnesio", "dose": "200 mg", "type": "suplemento" }`,
         `  ],`,
         `  "micros": {`,
-        `    "b12": 1.8, "vitK": 40, "vitC": 35, "vitD3": 0, "zinc": 4.2,`,
+        `    "vitB12": 1.8, "vitK": 40, "vitC": 35, "vitD3": 0, "zinc": 4.2,`,
         `    "sodio": 680, "hierro": 3.1, "vitB6": 0.6, "vitE": 3.5,`,
         `    "potasio": 820, "magnesio": 95, "folatos": 80, "calcio": 120,`,
-        `    "omega3": 0.4, "colina": 140, "vitA": 180, "fibra": 9, "azucares": 4`,
+        `    "omega_3": 0.4, "colina": 140, "vitA": 180, "fibra": 9, "azucares": 4`,
         `  }`,
         `}`,
         ``,
         `Reglas clave (Ingesta parcial vs. Cierre diario):`,
         `- INGESTA PARCIAL (una comida, bebida o suplemento puntual): usa "micros_scope": "partial" e incluye SOLO lo recién consumido en meals, hydration_items, supplements y micros.`,
-        `- CIERRE DIARIO (cuando te pida cerrar el día o recalcular totales): usa "micros_scope": "complete", coloca en "micros" el TOTAL ACUMULADO DEL DÍA y deja "meals": [], "hydration_items": [] y "supplements": [] (para no repetir lo ya registrado).`,
+        `- CIERRE DIARIO (cuando te pida cerrar el día o recalcular totales): usa "micros_scope": "complete", coloca en "micros" el total diario de tus registros sin la rutina ni entradas manuales y deja "meals": [], "hydration_items": [] y "supplements": [] (para no repetir lo ya registrado).`,
+        'No repitas ítems de Rutina Base ni entradas manuales. En cierres incluye "includes_local": false en la raíz. Los totales de micros solo deben incluir tus registros. Usa una sola clave por nutriente. D3 en UI, omega_3 en g, fibra y azucares añadidos en g. Los suplementos van solo en supplements.',
+        'Reloj: combina capturas del mismo día en UN objeto {"activity_summary":{"source":"Apple Fitness","date":"AAAA-MM-DD","steps":8300,"distance_km":6.4,"active_kcal":390,"total_kcal":1900,"exercise_minutes":26,"stand_hours":9,"floors":4}}. Sustituye por datos reales. Omite campos desconocidos y fecha si no se puede confirmar. No sumes capturas ni mezcles días o personas.',
+        'Apple: Moverse es la primera cifra de kcal. TOTAL es total. Ejercicio y Pararse usan el primer número, nunca la meta ni el tiempo total inferior. Zepp: consumo de actividad una vez, quema en reposo en resting_kcal y total en total_kcal. Usa números sin separador de miles, con punto decimal. Solo marca day_complete true si el usuario confirma cobertura completa. includes_sessions se indica solo si lo sabes.', 
         `- En "micros", omite cualquier nutriente si no tienes información suficiente (quedará "Sin dato"); pon 0 solo cuando sea un cero real.`,
         `- En "supplements", usa type: "suplemento", "probiótico" o "infusión".`
       ].join('\n');
@@ -3091,6 +3427,7 @@ License: GPL-2.0+
 
       if (activeView === 'day') {
         renderEnergyAndMacros();
+        renderBC(selected);
         renderExercise();
         renderHydration();
         renderSupplements();
@@ -3107,7 +3444,7 @@ License: GPL-2.0+
       const targets = getEffectiveTargets(day);
 
       const meals = day ? day.meals : [];
-      const totals = meals.reduce((acc, m) => ({
+      const totals = energyItems(day).reduce((acc, m) => ({
         kcal: acc.kcal + m.kcal,
         protein: acc.protein + m.protein,
         carbs: acc.carbs + m.carbs,
@@ -3142,7 +3479,7 @@ License: GPL-2.0+
       }
 
       const exKcal = getDayExerciseKcal(day);
-      const totalTarget = targets.kcal + exKcal;
+      const totalTarget = targets.kcal + (day?.fixedEnergyGoal?0:exKcal);
       const remaining = Math.abs(Math.round(totalTarget - totals.kcal));
 
       document.getElementById('energy-balance-label').textContent = totals.kcal > totalTarget ? 'Sobre la meta' : 'Restantes';
@@ -3153,7 +3490,7 @@ License: GPL-2.0+
 
       document.getElementById('cal-remaining').textContent = remaining.toLocaleString('es-CL');
       document.getElementById('cal-consumed').textContent = Math.round(totals.kcal).toLocaleString('es-CL');
-      document.getElementById('cal-exercise').textContent = `+${exKcal}`;
+      document.getElementById('cal-exercise').textContent = day?.fixedEnergyGoal?'Meta fija':`+${exKcal}`;
       document.getElementById('cal-target').textContent = totalTarget.toLocaleString('es-CL');
 
       updateMacroBar('prot', totals.protein, targets.protein);
@@ -3169,15 +3506,15 @@ License: GPL-2.0+
       const sugarPct = Math.min(100, Math.round((sugarVal / 30) * 100));
 
       document.getElementById('fiber-target').textContent = fiberTarget;
-      document.getElementById('fiber-val').textContent = fiberRaw === null ? '—' : (Math.round(fiberVal * 10) / 10);
+      document.getElementById('fiber-val').textContent = fiberRaw === null ? '—' : (fiberVal);
       document.getElementById('fiber-bar').style.width = `${fiberPct}%`;
 
       const sugarEl = document.getElementById('sugar-val');
       const sugarBar = document.getElementById('sugar-bar');
-      sugarEl.textContent = sugarRaw === null ? '—' : (Math.round(sugarVal * 10) / 10);
-      sugarEl.className = sugarPct > 100 ? 'text-rose-300' : (sugarPct >= 85 ? 'text-amber-300' : 'text-pneuma-glow');
+      sugarEl.textContent = sugarRaw === null ? '—' : (sugarVal);
+      sugarEl.className = sugarVal > 30 ? 'text-rose-300' : (sugarPct >= 85 ? 'text-amber-300' : 'text-pneuma-glow');
       sugarBar.style.width = `${sugarPct}%`;
-      sugarBar.className = sugarPct > 100
+      sugarBar.className = sugarVal > 30
         ? 'bar-fill h-full bg-rose-500 rounded-full'
         : (sugarPct >= 85
           ? 'bar-fill h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-full'
@@ -3203,7 +3540,7 @@ License: GPL-2.0+
       const isRest = Boolean(day && day.restDayExplicit && sessions.length === 0);
 
       const hintEl = document.getElementById('exercise-water-hint');
-      hintEl.classList.toggle('hidden', !(totalExKcal > 0));
+      hintEl.classList.toggle('hidden', !(sessions.length > 0));
 
       const rec = getRecoveryContext(currentDate);
       const recBadge = document.getElementById('recovery-window-badge');
@@ -3231,7 +3568,7 @@ License: GPL-2.0+
           ? '<div class="text-[11px] font-mono text-gold-pale/80 px-2 py-1 bg-obsidian-deep/70 border border-gold-dim">Día marcado como Descanso</div>'
           : '';
       } else {
-        listEl.innerHTML = sessions.map(s => {
+        listEl.innerHTML = sessions.map((s,idx) => {
           const intLabel = s.intensity === 'high' ? 'Alta demanda' : 'Moderada';
           const intClass = s.intensity === 'high'
             ? 'text-gold-pale border-gold-pale/35 bg-gold-pale/10'
@@ -3240,7 +3577,8 @@ License: GPL-2.0+
             <div class="monolith-subcard px-3 py-2 flex items-center justify-between gap-2 text-xs">
               <div class="flex flex-wrap items-center gap-2 min-w-0">
                 <span class="font-semibold text-zinc-100">${escapeText(s.name)}</span>
-                <span class="font-mono text-pneuma-glow">+${s.kcal} kcal</span>
+                ${day.activity_summary?.active_kcal!=null&&day.activity_summary.includes_sessions!==false?`<label><input type="checkbox" onchange="setSessionExtra(${idx},this.checked)" ${s.outsideWatch?'checked':''}> Fuera del reloj</label>`:''}
+                <span class="font-mono text-pneuma-glow">${s.kcal} kcal</span>
                 <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-full border ${intClass}">${intLabel}</span>
                 ${s.time ? `<span class="text-[10px] font-mono text-zinc-500">${escapeText(s.time)}</span>` : ''}
               </div>
@@ -3256,7 +3594,7 @@ License: GPL-2.0+
       const targets = getEffectiveTargets(day);
       const exKcal = getDayExerciseKcal(day);
       const baseWater = targets.baseWater || calculateBiometricGoals(appState.profile).baseWater;
-      const target = baseWater + (exKcal > 0 ? 500 : 0);
+      const target = baseWater + (day?.exerciseSessions?.length > 0 ? 500 : 0);
       const current = day ? Math.max(0, Math.round(day.water || 0)) : 0;
       const pct = Math.min(100, Math.round((current / target) * 100));
 
@@ -3267,7 +3605,7 @@ License: GPL-2.0+
       document.getElementById('water-target').textContent = target.toLocaleString('es-CL');
       const fastH = day ? (day.fastingHours || 0) : 0;
       const fastWaterNote = fastH >= 16 ? ` · Ayuno ${fastH}h: prioriza agua y sodio` : '';
-      document.getElementById('water-subtitle').textContent = (exKcal > 0
+      document.getElementById('water-subtitle').textContent = (day?.exerciseSessions?.length > 0
         ? `Base ${baseWater.toLocaleString('es-CL')} ml + 500 ml por actividad`
         : `Meta base${appState.profile.dryClimate ? ' (clima seco/altura)' : ''}: ${baseWater.toLocaleString('es-CL')} ml`) + fastWaterNote;
       document.getElementById('water-bar').style.width = `${pct}%`;
@@ -3309,7 +3647,7 @@ License: GPL-2.0+
       const day = getDayForRead(currentDate);
       const list = document.getElementById('supplements-list');
       const countEl = document.getElementById('supplements-count');
-      const items = (day && Array.isArray(day.supplements)) ? day.supplements : [];
+      const items = [...(day?.supplements||[]),...activeRoutine(day)];
 
       countEl.textContent = `${items.length} ${items.length === 1 ? 'activo' : 'activos'}`;
 
@@ -3511,7 +3849,7 @@ License: GPL-2.0+
       const day = getDayForRead(dateStr);
       const targets = getEffectiveTargets(day);
       const meals = day ? day.meals : [];
-      const totals = meals.reduce((acc, m) => ({
+      const totals = energyItems(day).reduce((acc, m) => ({
         kcal: acc.kcal + m.kcal,
         protein: acc.protein + m.protein,
         carbs: acc.carbs + m.carbs,
@@ -3519,7 +3857,7 @@ License: GPL-2.0+
       }), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
 
       const exKcal = getDayExerciseKcal(day);
-      const totalTarget = targets.kcal + exKcal;
+      const totalTarget = targets.kcal + (day?.fixedEnergyGoal?0:exKcal);
       const delta = Math.round(totals.kcal - totalTarget);
       const tol = totalTarget * 0.05;
       const balanceLabel = Math.abs(delta) <= tol
@@ -3530,7 +3868,7 @@ License: GPL-2.0+
       const fastH = day ? (day.fastingHours || 0) : 0;
       const rec = getRecoveryContext(dateStr);
       const baseWater = targets.baseWater || calculateBiometricGoals(appState.profile).baseWater;
-      const waterTarget = baseWater + (exKcal > 0 ? 500 : 0);
+      const waterTarget = baseWater + (day?.exerciseSessions?.length > 0 ? 500 : 0);
       const water = day ? Math.round(day.water || 0) : 0;
 
       const alerts = [];
@@ -3665,12 +4003,12 @@ License: GPL-2.0+
       const p = appState.profile;
       const aiName = getAiName();
       const sortedMeals = [...v.meals].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-      const sups = (v.day && v.day.supplements && v.day.supplements.length > 0)
-        ? v.day.supplements.map(s => `${s.name}${s.dose ? ' (' + s.dose + ')' : ''}`).join(', ')
+      const allSupplements=[...(v.day?.supplements||[]),...activeRoutine(v.day)];const sups=allSupplements.length
+        ? allSupplements.map(s => `${s.name}${s.dose ? ' (' + s.dose + ')' : ''}`).join(', ')
         : 'Ninguno registrado';
 
       const sessions = (v.day && Array.isArray(v.day.exerciseSessions)) ? v.day.exerciseSessions : [];
-      const exStr = sessions.length > 0
+      const exStr = v.day?.activity_summary ? (v.day.activity_summary.steps??"—")+" pasos · "+v.exKcal+" kcal contabilizadas · "+sessions.map(s=>s.name).join(", ") : sessions.length > 0
         ? sessions.map(s => `${s.name} (+${s.kcal} kcal, ${s.intensity})`).join(' + ')
         : (v.day && v.day.restDayExplicit ? 'Descanso marcado' : 'Sin actividad registrada');
 
@@ -3679,6 +4017,7 @@ License: GPL-2.0+
         ``,
         `### Fuente: Kairéon BioCore v${APP_VERSION} · Fecha: ${currentDate} (${v.day && v.day.foodClosed ? 'Cerrado' : 'Parcial'})`,
         `- **Perfil y meta:** ${p.sex === 'female' ? 'Mujer' : 'Hombre'}, ${p.age}a, ${p.height}cm, ${p.weight}kg | Objetivo: ${v.targets.goalLabel} (${v.totalTarget} kcal con actividad, ${v.targets.protein}g P)`,
+        ...(v.day?.activity_summary?['- Reloj · '+watchStats(v.day).detail]:[]),
         `- **Contexto metabólico:** Ayuno manual: ${v.fastH}h | Ventana de recuperación: ${v.rec.inRecovery ? `Sí (post-${v.rec.sourceName}, hace ${v.rec.daysAgo * 24}h)` : 'No'} | Actividad hoy: ${exStr}`,
         `- **Totales (Real vs Meta):** ${Math.round(v.totals.kcal)} / ${v.totalTarget} kcal (${v.balanceLabel}) | P: ${Math.round(v.totals.protein)}/${v.targets.protein}g | C: ${Math.round(v.totals.carbs)}/${v.targets.carbs}g | G: ${Math.round(v.totals.fat)}/${v.targets.fat}g`,
         `- **Hidratación:** ${v.water} / ${v.waterTarget} ml | **Suplementos:** ${sups}`,
@@ -3724,7 +4063,7 @@ License: GPL-2.0+
       let exerciseSessions = 0;
       let activeDays = 0;
       let explicitRestDays = 0;
-      let sumExKcal = 0;
+      let sumExKcal=0,sumSteps=0;
       const exerciseLabels = [];
 
       let fiberDays = 0;
@@ -3741,13 +4080,13 @@ License: GPL-2.0+
         const isFuture = iso > todayIso;
         const meals = day ? day.meals : [];
         const hasMeals = meals.length > 0;
-        const kcal = meals.reduce((s, m) => s + m.kcal, 0);
-        const prot = meals.reduce((s, m) => s + m.protein, 0);
+        const kcal = energyItems(day).reduce((s, m) => s + m.kcal, 0);
+        const prot = energyItems(day).reduce((s, m) => s + m.protein, 0);
         const exKcal = getDayExerciseKcal(day);
 
         const hasSnapshot = Boolean(day && day.targetsSnapshot);
         const baseKcalTarget = hasSnapshot ? day.targetsSnapshot.kcal : fallbackGoal.kcal;
-        const adjKcalTarget = baseKcalTarget + exKcal;
+        const adjKcalTarget = baseKcalTarget + (day?.fixedEnergyGoal?0:exKcal);
         const protTarget = hasSnapshot ? day.targetsSnapshot.protein : fallbackGoal.protein;
 
         let foodStatus = 'empty';
@@ -3778,11 +4117,13 @@ License: GPL-2.0+
           sumWater += day.water;
         }
 
-        if (day && Array.isArray(day.exerciseSessions) && day.exerciseSessions.length > 0) {
+        sumSteps+=day?.activity_summary?.steps||0;
+        if(day&&(day.exerciseSessions.length||exKcal>0)){
+          sumExKcal+=exKcal;
           activeDays++;
           exerciseSessions += day.exerciseSessions.length;
           day.exerciseSessions.forEach(s => {
-            sumExKcal += s.kcal;
+
             exerciseLabels.push(s.name);
           });
         } else if (day && day.restDayExplicit) {
@@ -3867,7 +4208,7 @@ License: GPL-2.0+
         exerciseSessions,
         activeDays,
         explicitRestDays,
-        sumExKcal,
+        sumExKcal,sumSteps,
         exerciseLabels,
         fiberDays,
         avgFiber: fiberDays > 0 ? Math.round((sumFiber / fiberDays) * 10) / 10 : null,
@@ -4000,10 +4341,12 @@ License: GPL-2.0+
           <div class="font-mono text-base font-bold text-white shrink-0">${w.avgWater !== null ? `${w.avgWater.toLocaleString('es-CL')} ml/día` : '—'}</div>
         </div>
 
+        ${watchWeek(weekDates)?`<div class="monolith-subcard p-3.5 text-xs text-zinc-300"><strong class="text-gold-pale">Reloj · Semana</strong><p>${watchWeek(weekDates)}</p></div>`:''}
         <div class="monolith-subcard p-3.5 flex items-center justify-between gap-2">
           <div>
             <div class="text-xs font-semibold text-zinc-200">Actividad física</div>
             <div class="text-[11px] text-zinc-400 mt-0.5">
+              ${w.sumSteps?w.sumSteps.toLocaleString("es-CL")+" pasos · ":""}
               ${w.exerciseSessions} ${w.exerciseSessions === 1 ? 'sesión' : 'sesiones'} en ${w.activeDays} ${w.activeDays === 1 ? 'día activo' : 'días activos'}${w.explicitRestDays > 0 ? ` · ${w.explicitRestDays} descanso(s)` : ''}
             </div>
           </div>
@@ -4139,7 +4482,8 @@ License: GPL-2.0+
         ? `Agua registrada · ${w.avgWater.toLocaleString('es-CL')} ml/día en ${w.waterDays} día(s) con registro.`
         : 'Agua registrada · Sin registros.');
 
-      if (w.exerciseSessions > 0) {
+      if(watchWeek(weekDates))lines.push('Reloj · '+watchWeek(weekDates));
+      if(w.sumSteps)lines.push("Pasos registrados · "+w.sumSteps);if (w.exerciseSessions > 0||w.sumExKcal>0) {
         lines.push(`Actividad · ${w.exerciseSessions} sesión(es) en ${w.activeDays} día(s) activo(s) (${w.exerciseLabels.join(', ')}), ${w.sumExKcal.toLocaleString('es-CL')} kcal estimadas${w.explicitRestDays > 0 ? `, ${w.explicitRestDays} descanso(s) marcado(s)` : ''}.`);
       } else if (w.explicitRestDays > 0) {
         lines.push(`Actividad · ${w.explicitRestDays} día(s) de descanso marcado(s).`);
@@ -4202,6 +4546,7 @@ License: GPL-2.0+
         document.getElementById('cfg-age').value = p.age;
         document.getElementById('cfg-height').value = p.height;
         document.getElementById('cfg-weight').value = p.weight;
+        el('cfg-steps').value=p.stepGoal||8000;el('cfg-fixed').checked=p.fixedDefault??true;
         document.getElementById('cfg-activity').value = p.activityLevel || 'moderate';
         document.getElementById('cfg-dryclimate').checked = Boolean(p.dryClimate);
         document.getElementById('cfg-manual-kcal').value = p.manualKcal || '';
