@@ -463,6 +463,41 @@ License: GPL-2.0+
 #bc-watch label{cursor:pointer}#bc-watch input[type=checkbox]{accent-color:#ad84ff;width:17px;height:17px;vertical-align:middle}
 #bc-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));column-gap:20px}
 #bc-watch summary{padding:10px 0;font-size:13px}
+[hidden]{display:none!important}
+.feature29,.supp29{font-size:14px;line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.feature29 summary,.supp29 summary{cursor:pointer;color:#e6c886;min-height:42px;padding:10px 0;font-weight:600;display:block}
+.feature29 summary::before,.supp29 summary::before{content:"＋";color:#c7a4ff;margin-right:6px}
+.feature29 details[open]>summary::before,details.feature29[open]>summary::before,.supp29 details[open]>summary::before{content:"−"}
+.feature29 p,.supp29 p,.muted29{font-size:13px;color:#c4bece;margin:6px 0;display:block}
+.feature29 a,.supp29 a{color:#d1afff;text-decoration:underline}
+.feature29 small,.supp29 small{color:#bbb4cb;font-size:12px}
+#day29{position:relative;min-height:40px;display:grid;align-items:center;color:#f0dfbf;font-size:14px;font-variant-numeric:tabular-nums}
+#day29 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#day29:focus-within{outline:2px solid #d4b1fc}
+#today29,#fast-stop{border-radius:8px;border:1px solid #ab885f66;padding:8px;color:#e7c785;font-size:13px}
+#fast-duration{color:#f7e1b1;font-size:24px;font-weight:600}
+#fast-bar,#watch-steps .watchbar{max-width:540px}
+#fast-panel{flex:1;min-width:0}
+#fast-panel .bc-fields label{font-size:12px;min-width:0}
+#fast-panel input{min-width:0;color-scheme:dark}
+#fast-panel .fast-btn{min-height:36px}
+#fast-edit input[type=number]{max-width:110px}
+#watch-edit,#watch-info,#edu-book details,.supp29,.gl29{border-top:1px solid #ba98ee29}
+#bc-watch summary{justify-content:flex-start}
+#watch-show,.row29{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row29 span{background:#b89cec0c;border-radius:9px;flex:1;min-width:96px;padding:9px 11px;font-size:12px;color:#c2bacf}
+.row29 b{display:block;color:#f1e6cf;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+#supplements-list{display:block}
+.supp29{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.supp29 details{flex:1;min-width:0}
+.supp29 button{color:#bbb0cb;font-size:12px;min-height:42px;padding:4px}
+.grade-baja{color:#93dab8}.grade-media{color:#f6cf88}.grade-alta{color:#ffab80}
+#gl-day:empty{display:none}
+#fast-edit,#watch-edit{margin-top:7px}
+#watch-edit .bc-fields input,#manual-meal-modal select{min-width:0;width:100%;background:#101018;color:#efeaf7}
+#watch-edit .bc-actions{margin-bottom:8px}
+@media(max-width:650px){#fast-section{flex-direction:column;align-items:stretch}.kai-calendar>div{flex-wrap:wrap;justify-content:center}#watch-show span{min-width:68px;padding:7px}#watch-show b{font-size:16px}}
+
 #bc-watch .bc-row{border:0;color:#e7cc94;flex-wrap:wrap}
 #bc-watch label{display:block;line-height:1.6}
 #bc-watch .bc-fields label{min-width:0;font-size:12px}
@@ -510,7 +545,7 @@ License: GPL-2.0+
             <path d="M1 10Q20 -7 39 10Q20 27 1 10Z" stroke="currentColor"/>
             <circle cx="20" cy="10" r="4" fill="currentColor"/>
           </svg>
-          BLACKMORA · EX-01 KAIRÉON <span id="app-version-badge" class="text-zinc-400">v2.8.0</span>
+          BLACKMORA · EX-01 KAIRÉON <span id="app-version-badge" class="text-zinc-400">v2.9.0</span>
         </p>
         <h1>BioCore</h1>
         <p id="kai-deck-subtitle" class="kai-deck">Núcleo de alimentación y telemetría biológica</p>
@@ -533,7 +568,7 @@ License: GPL-2.0+
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
 
-            <input type="date" aria-label="Fecha del registro" id="date-picker" onchange="selectDate(this.value)" class="bg-transparent text-xs sm:text-sm font-mono text-zinc-200 px-1.5 py-1 focus:outline-none cursor-pointer">
+<label id="day29"><span id="day29-label"></span>            <input type="date" aria-label="Fecha del registro" id="date-picker" onclick="try{this.showPicker?.()}catch{}" onchange="selectDate(this.value)" class="bg-transparent text-xs sm:text-sm font-mono text-zinc-200 px-1.5 py-1 focus:outline-none cursor-pointer"></label><button id="today29" onclick="jumpToDayFromWeek(todayBC())">Hoy</button>
             <span id="week-range-label" class="hidden text-xs sm:text-sm font-mono text-gold-pale px-2 py-1 whitespace-nowrap"></span>
 
             <button onclick="navigateTemporal(1)" title="Siguiente" class="p-2 text-zinc-400 hover:text-gold-pale hover:bg-white/5 active:scale-95 transition">
@@ -714,6 +749,7 @@ License: GPL-2.0+
           </div>
         </div>
 
+<div id="gl-day" class="muted29"></div>
         <div id="meals-list" class="space-y-3"></div>
         <!-- Barra discreta de Cierre de Alimentación -->
         <div id="closure-bar" class="p-3.5 bg-obsidian-deep/80 border border-gold-dim flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -815,7 +851,7 @@ License: GPL-2.0+
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3>Actividad Física</h3>
-              <p class="text-[11px] text-zinc-400">Puedes sumar varias sesiones al día (ajuste de agua +500 ml se aplica una vez al día)</p>
+              <p class="text-[11px] text-zinc-400">Las sesiones registradas ajustan la meta de agua una vez al día.</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span id="recovery-window-badge" class="hidden text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-gold-pale/15 text-gold-pale border border-gold-pale/40">⚡ En recuperación (24–48h)</span>
@@ -823,25 +859,35 @@ License: GPL-2.0+
             </div>
           </div>
 
-<div class="bc" id="bc-watch">
-<div class="bc-row"><b>Reloj diario</b><small id="bc-source"></small></div>
-<div class="bc-fields"><label>Pasos<input id="bc-steps" type="number" min="0" inputmode="numeric" placeholder="—"></label><label>kcal activas<input id="bc-kcal" type="number" min="0" inputmode="decimal" placeholder="—"></label></div>
-<div class="bc-row"><span id="watch-goal"></span><span id="watch-distance"></span></div>
-<div class="watchbar"><span id="watch-progress"></span></div>
-<div id="watch-detail"></div>
-<details id="watch-extra"><summary>Desglose y opciones</summary>
-<div class="watchbar" id="watch-split"><span id="watch-rest"></span></div>
-<small>Dorado · reposo &nbsp; / &nbsp; Violeta · actividad</small>
-<div class="bc-fields"><label>Distancia · km<input type="number" min="0" step="any" inputmode="decimal" id="watch-distance_km" placeholder="—"></label><label>Ejercicio · min<input type="number" min="0" step="any" inputmode="decimal" id="watch-exercise_minutes" placeholder="—"></label><label>Total · kcal<input type="number" min="0" step="any" inputmode="decimal" id="watch-total_kcal" placeholder="—"></label><label>Reposo · kcal<input type="number" min="0" step="any" inputmode="decimal" id="watch-resting_kcal" placeholder="—"></label><label>Horas de pie<input type="number" min="0" step="any" inputmode="decimal" id="watch-stand_hours" placeholder="—"></label><label>Pisos subidos<input type="number" min="0" step="any" inputmode="decimal" id="watch-floors" placeholder="—"></label></div>
-<label><input type="checkbox" id="bc-included" checked> El reloj incluye mis sesiones</label>
-<label><input type="checkbox" id="bc-fixed"> Mantener fija la meta de kcal de esta fecha</label>
-<label><input type="checkbox" id="watch-complete"> El reloj cubre el día completo</label>
-<small>Para estimar el balance, confirma la jornada del reloj y cierra la alimentación. Las sesiones fuera del reloj se añaden una sola vez.</small>
-</details>
+<div class="bc feature29" id="bc-watch">
+<div class="bc-row"><b>Actividad diaria</b><small id="bc-source"></small></div>
+<p id="watch-text"></p>
+<div id="watch-read"><div class="row29" id="watch-show"></div><div id="watch-steps"><div class="bc-row"><span id="watch-goal"></span><span id="watch-distance"></span></div><div class="watchbar"><span id="watch-progress"></span></div></div>
+<details id="watch-info"><summary>Ver detalles</summary><div id="watch-detail"></div><div class="watchbar" id="watch-split"><span id="watch-rest"></span></div><small>Dorado · reposo / Violeta · actividad. El gasto es una estimación del reloj.</small>
+<label><input type="checkbox" id="watch-complete" onchange="confirmWatch(this.checked)"> El reloj cubre la jornada completa</label></details></div>
+<div class="bc-actions"><button id="watch-add" onclick="openModal('import-modal')">Agregar con IA</button></div>
+<details id="watch-edit"><summary id="watch-edit-label">Registro manual</summary><div class="bc-fields"><label>Pasos<input id="bc-steps" type="number" min="0" inputmode="numeric" placeholder="—"></label><label>kcal activas<input id="bc-kcal" type="number" min="0" inputmode="decimal" placeholder="—"></label></div>
+<details id="watch-extra"><summary>Datos adicionales</summary><div class="bc-fields"><label>Distancia · km<input type="number" min="0" step="any" inputmode="decimal" id="watch-distance_km" placeholder="—"></label><label>Ejercicio · min<input type="number" min="0" step="any" inputmode="decimal" id="watch-exercise_minutes" placeholder="—"></label><label>Total · kcal<input type="number" min="0" step="any" inputmode="decimal" id="watch-total_kcal" placeholder="—"></label><label>Reposo · kcal<input type="number" min="0" step="any" inputmode="decimal" id="watch-resting_kcal" placeholder="—"></label><label>Horas de pie<input type="number" min="0" step="any" inputmode="decimal" id="watch-stand_hours" placeholder="—"></label><label>Pisos subidos<input type="number" min="0" step="any" inputmode="decimal" id="watch-floors" placeholder="—"></label></div><label><input type="checkbox" id="bc-included" checked> El reloj incluye mis sesiones</label></details>
+<div class="bc-actions"><button onclick="saveWatch()">Guardar resumen</button><button id="bc-remove" onclick="saveWatch(true)">Quitar reloj</button></div></details></div>
+<div class="muted29">Entrenamientos</div>
 
 
-<div class="bc-actions"><button onclick="saveWatch()">Guardar resumen</button><button id="bc-remove" onclick="saveWatch(true)">Quitar reloj</button></div>
-</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button onclick="requestRestDay()" data-ex="Descanso" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Descanso</button>
             <button onclick="addExerciseSession('Caminata', 180, 'low')" data-ex="Caminata" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">+ Caminata (+180)</button>
@@ -880,9 +926,11 @@ License: GPL-2.0+
       </section>
 
       <!-- 2. Protocolo de Ayuno y Perfil Biométrico -->
-      <section class="monolith-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section id="fast-section" class="monolith-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div id="fast-panel" class="feature29"><div class="bc-row"><strong id="fast-duration"></strong><small id="fast-state"></small><button id="fast-stop" onclick="saveFast(true)">Finalizar ahora</button></div>
+<div id="fast-bar" class="watchbar"><span id="fast-fill"></span></div><p id="fast-meta"></p>
         <div class="flex flex-wrap items-center gap-2.5">
-          <span class="text-xs font-semibold text-zinc-300">Ayuno:</span>
+          <span class="text-xs font-semibold text-zinc-300">Meta de ayuno</span>
 
           <div class="flex items-center gap-1.5" id="fasting-selector">
             <button onclick="setFastingMode('20:4')" data-fast="20:4" class="fast-btn px-3 py-1.5 text-xs font-medium border transition">20:4</button>
@@ -890,15 +938,20 @@ License: GPL-2.0+
             <button onclick="setFastingMode('16:8')" data-fast="16:8" class="fast-btn px-3 py-1.5 text-xs font-medium border transition">16:8</button>
             <button onclick="setFastingMode('Libre')" data-fast="Libre" class="fast-btn px-3 py-1.5 text-xs font-medium border transition">Libre</button>
           </div>
+</div>
+<details id="fast-edit"><summary>Registrar o corregir ayuno</summary>
+<div class="bc-fields"><label><span id="start-label"></span><input type="time" id="start29"></label><label>Fin · fecha seleccionada<input type="time" id="end29"></label></div>
+<p id="suggest29"></p><div class="bc-actions"><button onclick="saveFast()">Guardar horario</button></div>
+<details><summary>Registrar solo la duración</summary><p>Reemplaza el horario de esta fecha por una duración manual.</p><div class="bc-fields"><label>Horas<input type="number" min="0" max="72" id="day-fasting-hours" step="any"></label><div class="bc-actions"><button onclick="if(el('day-fasting-hours').value!=='')onManualFastingInput(el('day-fasting-hours').value)">Guardar horas</button></div></div></details>
+</details></div>
 
-          <div class="flex items-center gap-1.5 pl-2 border-l border-gold-dim">
-            <label for="day-fasting-hours" class="text-[11px] text-zinc-400">Horas hoy:</label>
-            <input type="number" id="day-fasting-hours" min="0" max="72" step="0.5" placeholder="0" onchange="onManualFastingInput(this.value)" class="w-14 bg-obsidian-deep border border-gold-dim px-2 py-1 text-xs font-mono text-gold-pale text-center focus:outline-none focus:border-gold-pale">
-            <span class="text-[11px] text-zinc-500 font-mono">h</span>
-          </div>
 
-          <span id="fasting-electrolyte-badge" class="hidden text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">⚡ Prioriza agua y sodio</span>
-        </div>
+
+
+
+
+
+
 
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-3 sm:pt-0 border-gold-dim">
           <button onclick="openModal('settings-modal')" id="profile-summary-strip" title="Editar perfil biométrico" class="text-xs font-mono text-zinc-400 hover:text-gold-pale transition text-left">37a · 1.73m · 79kg</button>
@@ -921,7 +974,8 @@ License: GPL-2.0+
           <span id="supplements-count" class="text-[10px] font-mono px-2.5 py-1 rounded-full bg-obsidian-deep border border-gold-dim text-zinc-400">0 activos</span>
         </div>
 
-        <div id="supplements-list" class="flex flex-wrap gap-2"></div>
+<div class="feature29" id="edu-summary"></div>
+        <div id="supplements-list" class="flex flex-wrap gap-2"></div><details class="feature29"><summary>Guía de suplementos y alimentos · 22 fichas</summary><p>Información general. Las cantidades registradas no son recomendaciones de dosis.</p><div id="edu-book"></div></details>
       </section>
 
       <!-- 7. Radar de Micronutrientes Interactivo (% IDR) (Plegado por defecto para vista limpia) -->
@@ -1155,6 +1209,9 @@ License: GPL-2.0+
           </div>
         </div>
 <div class="bc-fields"><label>Fibra (g)<input type="number" min="0" step="any" id="m-fiber" placeholder="Opcional"></label><label>Azúc. añadidos (g)<input type="number" min="0" step="any" id="m-sugar" placeholder="Opcional"></label></div>
+<details class="feature29"><summary>Estimar carga glucémica · opcional</summary><p>Selecciona un alimento y sus gramos de carbohidratos disponibles, no el peso de la porción.</p>
+<div class="bc-fields"><label>Alimento<select id="m-gi"></select></label><label>Disponibles (g)<input type="number" step="any" min="0" id="m-available"></label></div>
+<label><input type="checkbox" id="m-all"> Representa todos los carbohidratos disponibles de esta comida</label></details>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
@@ -1219,7 +1276,7 @@ License: GPL-2.0+
           </select>
         </div>
         <div class="bc-fields"><label>Meta de pasos<input id="cfg-steps" type="number" min="1" value="8000"></label>
-<label><input style="width:18px;min-height:20px" type="checkbox" id="cfg-fixed" checked> Meta fija de kcal para nuevos días</label></div>
+<label><input style="width:18px;min-height:20px" type="checkbox" id="cfg-fixed" checked> Meta fija de kcal para días nuevos y la fecha abierta</label></div>
         <label class="flex items-center gap-2.5 p-2.5 bg-obsidian-deep border border-gold-dim cursor-pointer select-none">
           <input type="checkbox" id="cfg-dryclimate" onchange="updateSettingsPreview()" class="accent-[#8B5CF6] w-4 h-4">
           <span class="text-zinc-200">Clima seco / altura <span class="text-pneuma-glow font-mono">(+500 ml agua)</span></span>
@@ -1292,7 +1349,7 @@ License: GPL-2.0+
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gold-dim">
-        <span class="text-[10px] font-mono text-zinc-500">Kairéon BioCore v2.8.0 · Schema v2</span>
+        <span class="text-[10px] font-mono text-zinc-500">Kairéon BioCore v2.9.0 · Schema v2</span>
         <div class="flex items-center gap-2">
           <button onclick="closeModal('settings-modal')" class="px-4 py-2 bg-obsidian-deep text-zinc-400 text-xs">Cerrar</button>
           <button onclick="saveProfileSettings()" class="px-5 py-2 bg-gold-pale text-[#060609] font-bold text-xs">Guardar Perfil</button>
@@ -1402,6 +1459,7 @@ License: GPL-2.0+
         <button onclick="closeModal('day-closure-modal')" class="p-1.5 text-zinc-400 hover:text-white">✕</button>
       </div>
 
+<div id="watch-confirm" class="feature29"><label><input type="checkbox" id="closure-watch" onchange="confirmWatch(this.checked)"> El reloj cubre el día completo</label><p id="closure-balance"></p></div>
       <div id="closure-modal-kpis" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
       <div id="closure-modal-coverage" class="text-[11px] font-mono text-zinc-400 px-1"></div>
 
@@ -1425,7 +1483,7 @@ License: GPL-2.0+
   <!-- ==================== JAVASCRIPT CORE ==================== -->
   <script>
     // 0. VERSIONADO KAIRÉON BIOCORE
-    const APP_VERSION = '2.8.0';
+    const APP_VERSION = '2.9.0';
     const SCHEMA_VERSION = 2;
 
     // 1. CONFIGURACIÓN BIOMÉTRICA Y 16 MICRONUTRIENTES ADAPTABLES POR SEXO
@@ -1669,6 +1727,246 @@ License: GPL-2.0+
       kefir:{name:'Kéfir casero',dose:'200 ml',type:'probiótico',ml:200,kcal:127,protein:6.8,carbs:6.7,fat:7.3,
         micros:{calcio:233,potasio:300,b12:.7,magnesio:22,sodio:90,vitA:60,zinc:.8,colina:30}}
     };
+
+    const clDate=iso=>iso.split('-').reverse().join('/');
+    const todayBC=()=>getLocalISODate(new Date());
+    const validClock=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+    const clockBC=d=>d.toTimeString().slice(0,5);
+    const duration=n=>Math.floor(n/60)+' h '+String(n%60).padStart(2,'0')+' min';
+    const goalBC=d=>d?.fastGoal||appState.profile.fastingMode||'Libre';
+    function caloricTimes(d){
+      if(!d)return [];
+      const times=[...d.meals,...d.supplements].filter(m=>m.kcal>0&&m.timeKnown===true).map(m=>m.time);
+      for(const r of activeRoutine(d))if(r.kcal>0)times.push(d.routineTimes?.[r.key]);
+      return times.filter(validClock).sort();
+    }
+    function localStamp(date,time){
+      if(!validClock(time))return NaN;
+      const dt=new Date(date+'T'+time+':00');
+      return clockBC(dt)===time?dt.getTime():NaN;
+    }
+    function refreshFast(d,date){
+      if(!d?.fastStart)return;
+      const start=localStamp(addDays(date,-1),d.fastStart);
+      const time=d.fastEndManual||caloricTimes(d)[0];
+      const end=localStamp(date,time);
+      const valid=Number.isFinite(end)&&end>start&&end<=Date.now();
+      d.fastEnd=valid?time:null;
+      d.fastingHours=valid?Math.round((end-start)/60000)/60:0;
+    }
+    function saveFast(finish=false){
+      const start=el('start29').value,stop=finish?clockBC(new Date()):el('end29').value;
+      const t=localStamp(addDays(currentDate,-1),start),e=localStamp(currentDate,stop);
+      if(!Number.isFinite(t)||currentDate>todayBC()||stop&&(!Number.isFinite(e)||e<=t||e>Date.now()))return showToast('Revisa las fechas y horas del ayuno','rose');
+      const d=getOrCreateDayForWrite(currentDate);
+      d.fastGoal=goalBC(d); d.fastStart=start; d.fastEndManual=stop||null;
+      refreshFast(d,currentDate);saveState();renderAll();el('fast-edit').open=false;
+      showToast(d.fastEnd?'Ayuno guardado · '+duration(Math.round(d.fastingHours*60)):'Inicio guardado');
+    }
+    function paintFast(){
+      const d=appState.days[currentDate],target=parseInt(goalBC(d))||0,now=Date.now();
+      const start=localStamp(addDays(currentDate,-1),d?.fastStart);
+      const unknown=d?.fastStart&&!d.fastEnd&&([...d.meals,...d.supplements].some(m=>m.kcal>0&&!m.timeKnown)||activeRoutine(d).some(m=>m.kcal>0&&!d.routineTimes?.[m.key]));
+      const running=!!d?.fastStart&&!d.fastEnd&&!unknown&&currentDate===todayBC();
+      const mins=running?Math.floor((now-start)/60000):Math.round((d?.fastingHours||0)*60);
+      const goalTime=new Date(start+target*3600000);
+      const remaining=target*60-mins;
+      el('fast-duration').textContent=running||d?.fastEnd||mins?duration(mins):'—';
+      el('fast-state').textContent=running?'En curso':d?.fastEnd?'Finalizado':unknown?'Falta confirmar la primera ingesta':d?.fastStart?'Falta la hora final':mins?'Duración registrada':'Sin registro';
+      el('fast-meta').textContent=d?.fastStart?clDate(addDays(currentDate,-1))+' · '+d.fastStart+(d.fastEnd?' → '+d.fastEnd:'')+(target?' · Objetivo '+clockBC(goalTime):'')+(running&&target?(remaining>0?' · Faltan '+duration(remaining):' · Objetivo alcanzado'):''):'Define la última ingesta del día anterior o registra la duración.';
+      el('fast-stop').hidden=!running;
+      el('fast-bar').hidden=!target||!mins;
+      el('fast-fill').style.width=(target?Math.min(100,mins/target/0.6):0)+'%';
+    }
+    function setupFast(d){
+      const prev=addDays(currentDate,-1),times=caloricTimes(appState.days[prev]);
+      el('fast-edit').open=false;
+      el('start-label').textContent='Última ingesta · '+clDate(prev);
+      el('start29').value=d?.fastStart||times.at(-1)||'';
+      el('end29').value=d?.fastEndManual||'';
+      el('suggest29').textContent=(times.length&&!d?.fastStart?'Inicio sugerido según el último registro con hora. Confírmalo. ':'')+
+        (caloricTimes(d)[0]?'Primera ingesta con hora · '+caloricTimes(d)[0]+'. ':'')+'Deja el fin vacío para usar la primera ingesta con hora conocida.';
+      paintFast();
+    }
+    function fastWeek(dates){
+      const ds=dates.filter(i=>i<=todayBC()).map(i=>appState.days[i]).filter(d=>d?.fastEnd&&d.fastGoal&&parseInt(d.fastGoal));
+      const avg=k=>{const n=Math.round(ds.reduce((s,d)=>s+Number(d[k].slice(0,2))*60+Number(d[k].slice(3)),0)/ds.length);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+      return ds.length?'Objetivo alcanzado en '+ds.filter(d=>d.fastingHours>=parseInt(d.fastGoal)).length+'/'+ds.length+' ayunos con horario y meta · Inicio medio '+avg('fastStart')+' · Fin medio '+avg('fastEnd'):'';
+    }
+    if(typeof setInterval==='function')setInterval(()=>{
+      if(activeView!=='day')return;
+      const d=appState.days[currentDate];if(!d?.fastStart||d.fastEnd)return;
+      refreshFast(d,currentDate); if(d.fastEnd){saveState();renderAll()}else paintFast();
+    },15000);
+    function watchCard(d){
+      const a=d?.activity_summary;
+      el('watch-edit').open=false;
+      el('watch-edit-label').textContent=a?'Editar registro':'Registro manual';
+      el('watch-add').textContent=a?'Actualizar con IA':'Agregar con IA';
+      el('watch-text').textContent=a?'':'Envía una captura a '+getAiName()+' y pega aquí el JSON que te entregue.';
+      el('bc-source').textContent=a?(a.source||'Reloj')+' · '+(a.day_complete?'Completo':'Parcial'):'';
+      el('watch-read').hidden=!a;
+      el('watch-info').open=false;
+      el('watch-show').innerHTML=[['Pasos',a?.steps],['kcal activas',a?.active_kcal],['km',a?.distance_km]].filter(x=>x[1]!=null).map(([k,v])=>`<span><b>${wf(v)}</b> ${k}</span>`).join('');
+      el('watch-distance').hidden=true;
+      el('watch-steps').hidden=a?.steps==null;
+      el('watch-confirm').hidden=!(a?.active_kcal!=null&&watchStats(d).total!=null);
+    }
+    function confirmWatch(value){
+      const d=getOrCreateDayForWrite(currentDate);if(!d.activity_summary)return;
+      d.activity_summary.day_complete=value;saveState();renderAll();
+      if(d.foodClosed)openDayClosureModal();
+    }
+
+
+
+    const ods='https://ods.od.nih.gov/factsheets/';
+    const refs29={
+      sport:ods+'ExerciseAndAthleticPerformance-Consumer/',tea:'https://www.nccih.nih.gov/health/tea',
+      fiber:'https://www.niddk.nih.gov/health-information/informacion-de-la-salud/enfermedades-digestivas/estrenimiento/alimentacion-dieta-y-nutricion',
+      culture:ods+'Probiotics-HealthProfessional/',b:ods+'list-VitaminsMinerals/',
+      psy:'https://medlineplus.gov/druginfo/meds/a601104.html',
+      cam:'https://www.nccih.nih.gov/health/sleep-disorders-and-complementary-health-approaches'
+    };
+    const book29={
+      creatina:['Creatina','Potencia muscular','La fosfocreatina ayuda a regenerar ATP, la energía inmediata del músculo. Puede favorecer series breves e intensas. La constancia importa más que buscar un efecto estimulante inmediato.','sport'],
+      fibra:['Fibra','Tránsito intestinal','Ayuda a mantener la regularidad intestinal. Aumentarla poco a poco y acompañarla con líquidos facilita la tolerancia. En Simi Fibra el envase declara azúcar total. Los añadidos son una estimación.','fiber'],
+      magnesio:['Magnesio','Músculos y nervios','Participa en la contracción muscular y la transmisión nerviosa. La referencia diaria incluye los alimentos. El límite de suplementos y medicamentos se evalúa aparte. Revisa los mg de magnesio elemental.','Magnesium'],
+      kefir:['Kéfir','Alimento fermentado','El kéfir de leche aporta proteínas y calcio. Sus cultivos y composición varían con la preparación. No se puede atribuir un beneficio probiótico específico sin conocer las cepas y cantidades.','culture'],
+      te:['Té verde','Hidratación','Aporta líquidos, catequinas y, habitualmente, cafeína. Registra aparte lo que agregues a la taza. No se ha demostrado que por sí solo produzca pérdida de peso.','tea'],
+      whey:['Proteína whey','Aporte proteico','El suero de leche aporta aminoácidos para formar y reparar tejidos musculares. Distingue los gramos de polvo de la cantidad de proteína por porción.','sport'],
+      caffeine:['Cafeína','Alerta','Estimula el sistema nervioso y puede favorecer la resistencia en el ejercicio. Cuenta también el café y otras bebidas si afecta tu sueño.','sport'],
+      d3:['Vitamina D3','Salud ósea','Facilita la absorción de calcio. Comprueba si la etiqueta indica UI o microgramos antes de combinar productos.','VitaminD'],
+      vitc:['Vitamina C','Colágeno','Participa en la formación de colágeno y ayuda a absorber hierro de origen vegetal. También está presente en frutas y verduras.','VitaminC'],
+      b12:['Vitamina B12','Función nerviosa','Participa en la formación de glóbulos rojos y el mantenimiento del tejido nervioso. Revisa los microgramos en productos fortificados.','VitaminB12'],
+      complexb:['Complejo B','Metabolismo','Agrupa vitaminas con funciones diferentes en el metabolismo. Revisa cada cantidad porque las fórmulas varían y pueden coincidir con tu multivitamínico.','b'],
+      multi:['Multivitamínico','Aportes múltiples','Puede aportar varios micronutrientes a la vez. Compara su etiqueta con otros suplementos antes de sumar cantidades repetidas.','MVMS'],
+      zinc:['Zinc','Defensas y reparación','Interviene en la función inmunitaria y la cicatrización. El exceso sostenido puede interferir con la absorción de cobre.','Zinc'],
+      iron:['Hierro','Transporte de oxígeno','Forma parte de la hemoglobina. Un día de registro bajo no diagnostica deficiencia ni justifica suplementarte.','Iron'],
+      calcium:['Calcio','Huesos y músculos','Forma parte de la estructura ósea y participa en la contracción muscular. Considera también el calcio de alimentos y bebidas.','Calcium'],
+      omega3:['Omega-3','Membranas celulares','Estos ácidos grasos forman parte de las membranas celulares. La cantidad de aceite de pescado no equivale al contenido de EPA y DHA.','Omega3FattyAcids'],
+      psyllium:['Psyllium','Fibra soluble','Absorbe líquido y aumenta el volumen de las heces. Sigue las indicaciones de líquido del envase y consulta posibles interacciones con medicamentos.','psy'],
+      probiotic:['Probióticos','Cultivos vivos','Sus efectos dependen de la cepa y la indicación. Revisa el nombre de la cepa, conservación y caducidad.','culture'],
+      yogurt:['Yogur','Fermentado lácteo','Puede aportar calcio, proteína y cultivos vivos. El azúcar de la leche y el azúcar añadido son datos distintos.','culture'],
+      kombucha:['Kombucha','Té fermentado','La fermentación transforma parte del azúcar. La cantidad residual depende de la preparación. Revisa la porción y evita asumir un efecto probiótico.','culture'],
+      blacktea:['Té negro','Infusión','Suma líquidos y suele aportar cafeína. Considera la hora de consumo si notas que afecta tu descanso.','tea'],
+      chamomile:['Manzanilla','Infusión','Puede acompañar tu rutina de descanso. La evidencia para el insomnio es limitada y puede causar alergias en personas sensibles.','cam']
+    };
+    const plain29=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    function identify29(s){
+      const id=s.key||s.reference_id;
+      if(id==='creatine_monohydrate')return 'creatina';
+      if(Object.hasOwn(book29,id))return id;
+      const n=plain29(s.name);
+      if(/pajaritos/.test(n))return 'kefir';
+      if(/yogur/.test(n))return 'yogurt';
+      if(/multivitamin/.test(n))return 'multi';
+      if(/probiotico/.test(n))return 'probiotic';
+      if(/whey/.test(n))return 'whey';
+      if(/omega ?3/.test(n))return 'omega3';
+      return Object.keys(book29).find(k=>(' '+n+' ').includes(' '+plain29(book29[k][0])+' '))||'';
+    }
+    function refLink(id){
+      const key=book29[id][3],url=refs29[key]||ods+key+'-Consumer/';
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer">Consultar fuente ↗</a>`;
+    }
+    function allS29(d){return [...(d?.supplements||[]),...activeRoutine(d)]}
+    function supHistory(s){
+      const id=identify29(s),dates=getWeekDates(currentDate);
+      const marks=dates.map(i=>i>todayBC()?'–':allS29(appState.days[i]).some(x=>id?identify29(x)===id:plain29(s.name)===plain29(x.name))?'●':'○');
+      return marks.filter(m=>m==='●').length+' días registrados · '+marks.map((m,i)=>'LMXJVSD'[i]+m).join(' ');
+    }
+    function supData(s){
+      return s.key?s.micros:s.contribution||s.importMicros;
+    }
+    function apport29(s){
+      const m=supData(s)||{},pieces=[];
+      const cfg=[...getMicroConfigForSex(appState.profile.sex),{key:'fibra',label:'Fibra',rda:getFiberTargetForSex(appState.profile.sex),unit:'g'},{key:'azucares',label:'Azúcares añadidos',unit:'g'}];
+      for(const c of cfg)if(m[c.key]>0)pieces.push(c.label+' '+wf(m[c.key])+' '+c.unit+(c.rda&&!c.isLimit?' ('+wf(Math.round(100*m[c.key]/c.rda))+' %)':''));
+      if(s.key==='fibra')pieces.push('Azúcar total '+(s.dose==='15 g'?5:2)+' g · añadidos estimados');
+      if(s.kcal)pieces.push(wf(s.kcal)+' kcal');
+      if(s.protein)pieces.push(wf(s.protein)+' g de proteína');
+      if(s.ml)pieces.push(wf(s.ml)+' ml');
+      return pieces.join(' · ');
+    }
+    function renderEducation(d){
+      const items=allS29(d),m=combineMicros(...items.map(supData));
+      const sum=k=>roundBC(items.reduce((t,s)=>t+(Number(s[k])||0),0));
+      const data=apport29({contribution:m,kcal:sum('kcal'),protein:sum('protein'),ml:sum('ml')});
+      el('edu-summary').innerHTML=items.length?`<div class="row29">${[['Energía',sum('kcal'),'kcal'],['Magnesio',m.magnesio,'mg'],['Fibra',m.fibra,'g'],['Líquidos',sum('ml'),'ml']].filter(x=>x[1]>0).map(([name,n,u])=>`<span>${name}<b>${wf(n)} ${u}</b></span>`).join('')}</div>
+      <details><summary>Aporte conjunto y constancia semanal</summary><p>${data||'Sin desglose individual disponible.'}</p><p>Solo aportes identificados. Los porcentajes indican cobertura de referencias diarias, no dosis recomendadas. El azúcar añadido de Simi Fibra es estimado.</p>${items.map(s=>`<p>${escapeText(s.name)}<br>${supHistory(s)}</p>`).join('')}</details>`:'';
+      el('edu-book').innerHTML=Object.entries(book29).map(([id,[label,tag,info]])=>`<details><summary>${label} · ${tag}</summary><p>${info}</p>${refLink(id)}</details>`).join('');
+    }
+    function item29(s,i){
+      const id=identify29(s),card=book29[id],details=apport29(s);
+      return `<div class="supp29"><details><summary>${escapeText(s.name)} ${escapeText(s.dose||'')} <small>${card?.[1]||'Datos registrados'}</small></summary>
+      <p>${card?.[2]||'Sin ficha verificada para este producto.'}</p><p>${details||'Sin aporte nutricional individual informado.'}</p>
+      <p>${supHistory(s)}</p>${id?refLink(id):''}</details>
+      <button aria-label="Quitar ${escapeText(s.name).replaceAll('"','&quot;')}" onclick="removeSupplement(${i})">Quitar</button></div>`;
+    }
+
+
+
+    // Promedios con glucosa de referencia. Atkinson et al., 2008, tabla 1.
+    const gi29={'pan blanco de trigo':75,'pan integral de trigo':74,'arroz blanco cocido':73,'arroz integral cocido':68,'espagueti blanco':49,'espagueti integral':48,'avena tradicional cocida':55,'avena instantánea cocida':79,'manzana cruda':36,'naranja cruda':43,'plátano crudo':51,'papa cocida':78,'zanahoria cocida':39,'leche entera':39,'garbanzos':28,'lentejas':32,'azúcar de mesa':65,'miel':61,'bebida azucarada':59,'jugo de naranja':50,'tortilla de maíz':46,'hojuelas de maíz':81,'chocolate':40};
+    const giAliases={'pan blanco':'pan blanco de trigo','arroz blanco':'arroz blanco cocido','arroz integral':'arroz integral cocido','sacarosa':'azúcar de mesa','papa hervida':'papa cocida','banana cruda':'plátano crudo'};
+    function glucose29(meal){
+      const g=meal.glycemic;
+      if(!Array.isArray(g?.items)||!g.items.length)return null;
+      const rows=[];
+      for(const item of g.items){
+        const name=plain29(item?.name),n=item?.available_carbs_g;
+        if(!name||typeof n!=='number'||!Number.isFinite(n)||n<0)continue;
+        const key=Object.keys(gi29).find(k=>plain29(k)===name)||giAliases[name];
+        if(!key)continue;
+        const ig=gi29[key];rows.push({key,n,ig,gl:ig*n/100});
+      }
+      if(!rows.length)return null;
+      const carbs=rows.reduce((s,r)=>s+r.n,0);
+      if(!Number.isFinite(+meal.carbs)||carbs>Number(meal.carbs)+1)return null;
+      const total=roundBC(rows.reduce((s,r)=>s+r.gl,0));
+      const partial=g.complete!==true||rows.length!==g.items.length;
+      const confidence=partial||!['medium','high'].includes(g.confidence)?'baja':'media';
+      return {rows:rows.sort((a,b)=>b.gl-a.gl),total,partial,confidence};
+    }
+    const glNum=n=>wf(Math.round(n*10)/10);
+    function glCard(m){
+      const g=glucose29(m);
+      if(!g)return '<small class="muted29">Carga glucémica · Sin estimación</small>';
+      const category=n=>n<=10?'baja':n>=20?'alta':'media';
+      return `<details class="feature29 gl29"><summary>Carga glucémica ${g.partial?'parcial':'estimada'} · ${glNum(g.total)} <small>Beta</small></summary>
+      <p>Confianza ${g.confidence} · ${g.partial?'Solo se suman los componentes identificados.':'Estimación orientativa de la porción.'}</p>
+      ${g.rows.map(r=>`<p><b>${r.key}</b> · IG ${r.ig} × ${wf(r.n)} g disponibles ÷ 100 = ${glNum(r.gl)} <span class="grade-${category(r.gl)}">${category(r.gl)}</span></p>`).join('')}
+      <p>Mayor aporte estimado de ${g.rows[0].key}. La porción y la preparación influyen. Los rangos se aplican a cada porción individual, no a la suma del plato.</p>
+      <p>La insulina ayuda a regular la glucosa. Su respuesta varía y también puede cambiar con las proteínas. Este cálculo no mide glucosa ni detecta picos de insulina.</p>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2584181/" target="_blank" rel="noopener">Tabla de IG ↗</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/21325437/" target="_blank" rel="noopener">Evidencia ↗</a></details>`;
+    }
+    function glSummary(dates){
+      const meals=dates.flatMap(i=>appState.days[i]?.meals||[]);
+      if(!meals.length)return '';
+      const scores=meals.map(glucose29).filter(Boolean);
+      const all=scores.filter(s=>!s.partial),byName=new Map();
+      for(const s of scores)for(const r of s.rows)byName.set(r.key,(byName.get(r.key)||0)+r.gl);
+      const top=[...byName.entries()].sort((a,b)=>b[1]-a[1])[0];
+      const peak=meals.map(m=>({label:m.name,g:glucose29(m)})).filter(r=>r.g&&!r.g.partial).sort((a,b)=>b.g.total-a.g.total)[0];
+      return 'Carga glucémica · Beta · '+all.length+'/'+meals.length+' con desglose completo · '+(scores.length-all.length)+' parciales · '+(meals.length-scores.length)+' sin estimación'+(top?' · Mayor aporte registrado de '+top[0]:'')+(dates.length===1&&peak?' · Mayor carga completa en '+peak.label+' ('+glNum(peak.g.total)+')':'');
+    }
+    function weekly29(dates){
+      const ds=dates.filter(i=>i<=todayBC()).map(i=>appState.days[i]).filter(d=>d?.fastingHours>0);
+      return [ds.length?'Ayuno medio · '+duration(Math.round(ds.reduce((n,d)=>n+d.fastingHours,0)*60/ds.length))+' ('+ds.length+(ds.length===1?' día)':' días)'):'',fastWeek(dates),glSummary(dates)].filter(Boolean).join(' · ');
+    }
+    function nested29(s){
+      if(!s.micros)return null;
+      return normalizeReport({micros:s.micros}).micros;
+    }
+    function setCalendar29(){
+      el('day29').hidden=activeView!=='day';
+      el('day29-label').textContent=clDate(currentDate);
+      el('date-picker').value=currentDate;
+      el('today29').hidden=activeView==='day'?currentDate===todayBC():getWeekDates(currentDate).includes(todayBC());
+    }
+
+
     function routineItem(day,key){
       const item=routines[key];
       return {type:'suplemento',...item,key,...(key==='fibra' && day?.routine?.grams===15 ?
@@ -1706,6 +2004,11 @@ License: GPL-2.0+
         if(!r.fibra){saveState();renderAll();return}
       }else{
         r[key]=!r[key];
+        day.routineTimes??={};
+        if(!r[key])delete day.routineTimes[key];
+        else if(routines[key].kcal>0&&currentDate===todayBC()){
+          if(!day.fastStart||day.fastEnd||confirm('¿Consumiste este producto ahora? Acepta para finalizar el ayuno o cancela para registrar el horario después.'))day.routineTimes[key]=clockBC(new Date());
+        }
         if(routines[key].ml){
           day.hydrationLog=day.hydrationLog.filter(h=>h.id!=='routine_'+key);
           if(r[key]) day.hydrationLog.push({id:'routine_'+key,label:routines[key].name,ml:routines[key].ml,source:'routine',time:new Date().toTimeString().slice(0,5)});
@@ -1776,7 +2079,7 @@ License: GPL-2.0+
     function renderWatch(d){
       const a=d?.activity_summary||{},s=watchStats(d),goal=appState.profile.stepGoal||8000;
       for(const k of Object.keys(watchFields))watchInput(k).value=a[k]??'';
-      el('bc-fixed').checked=d?.fixedEnergyGoal??appState.profile.fixedDefault??true;
+
       el('bc-included').checked=a.includes_sessions??true;
       el('watch-complete').checked=!!a.day_complete;
       el('bc-remove').hidden=!d?.activity_summary;
@@ -1787,7 +2090,7 @@ License: GPL-2.0+
       el('watch-detail').textContent=[s.detail,d?.activity_summary?(d.fixedEnergyGoal?'Meta fija':'Meta ajustada por actividad'):null].filter(Boolean).join(' · ');
       el('watch-split').hidden=!(s.total>0&&s.rest!=null);
       el('watch-rest').style.width=(s.total?100*s.rest/s.total:0)+'%';
-      el('watch-extra').open=false;
+      el('watch-extra').open=false;watchCard(d);
     }
     function setFixedGoal(fixed){
       const d=getOrCreateDayForWrite(currentDate);
@@ -1802,13 +2105,13 @@ License: GPL-2.0+
             if(watchInput(k).validity?.badInput)throw Error('Reloj · Revisa '+watchFields[k]);
             raw[k]=watchInput(k).value;
           }
-          if(!Object.keys(watchFields).some(k=>raw[k]!=='')&&!appState.days[currentDate]?.activity_summary){
-            setFixedGoal(el('bc-fixed').checked);return showToast('Preferencia de meta actualizada');
-          }
+
+
+
           a=mergeWatch(null,readWatch(raw));
         }
         const d=getOrCreateDayForWrite(currentDate);
-        d.fixedEnergyGoal=el('bc-fixed').checked;
+
         d.activity_summary=a;syncLegacyExerciseSummary(d);saveState();renderAll();
         showToast(clear?'Resumen retirado. Sesiones conservadas.':'Actividad del día actualizada');
       }catch(e){showToast(e.message,'rose')}
@@ -1890,6 +2193,14 @@ License: GPL-2.0+
         }
       }
       if(data.micros_scope!=='complete'){
+        if(data.supplements?.length){
+          const totals=combineMicros(...data.supplements.map(nested29));
+          for(const [key,v] of Object.entries(totals))if(v!=null&&normalized[key]==null){
+            const extra=(data.meals||[]).map(m=>m[key]??m.micros?.[key]).filter(x=>x!=null);
+            if(extra.some(n=>!Number.isFinite(+n)||+n<0))throw Error('Cantidad inválida');
+            normalized[key]=roundBC(extra.reduce((t,n)=>t+Number(n),v));
+          }
+        }
         for(const k of ['fibra','azucares']){
           if(normalized[k]!=null)continue;
           const vals=(data.meals||[]).map(m=>m[k]??m.micros?.[k]).filter(v=>v!=null);
@@ -1897,6 +2208,7 @@ License: GPL-2.0+
           if(vals.length)normalized[k]=roundBC(vals.reduce((s,v)=>s+Number(v),0));
         }
       }
+
       if(data.micros||Object.keys(normalized).length)data.micros=normalized;
       if(data.activity_summary)data.activity_summary=readWatch(data.activity_summary);
       Object.defineProperty(data,'conflicts',{value:[...new Set(conflicts)]});
@@ -2279,6 +2591,7 @@ License: GPL-2.0+
         shouldOnboard = true;
       }
 
+      el('m-gi').innerHTML='<option value="">Seleccionar</option>'+Object.keys(gi29).map(k=>`<option>${k}</option>`).join('');
       document.getElementById('date-picker').value = currentDate;
       renderAll();
 
@@ -2308,6 +2621,7 @@ License: GPL-2.0+
 
     function saveState() {
       try {
+        refreshFast(appState.days[currentDate],currentDate);
         if(appState.days[currentDate])consolidate(appState.days[currentDate]);
         localStorage.setItem('kaireon_biocore_v1', JSON.stringify(appState));
       } catch (e) {
@@ -2366,19 +2680,22 @@ License: GPL-2.0+
     }
 
     function setFastingMode(mode) {
-      appState.profile.fastingMode = mode;
-      const modeHoursMap = { '20:4': 20, '18:6': 18, '16:8': 16, 'Libre': 0 };
-      const autoHours = modeHoursMap[mode] !== undefined ? modeHoursMap[mode] : 0;
-      const day = getOrCreateDayForWrite(currentDate);
-      day.fastingHours = autoHours;
-      saveState();
-      renderAll();
-      showToast(autoHours > 0 ? `Protocolo ${mode} · Ayuno hoy: ${autoHours}h` : 'Día libre · Sin ayuno (0h)', autoHours >= 16 ? 'pneuma' : 'gold');
+      const day=getOrCreateDayForWrite(currentDate);day.fastGoal=mode;
+      if(currentDate===todayBC())appState.profile.fastingMode=mode;
+      saveState();renderAll();showToast('Meta de ayuno · '+mode);
+
+
+
+
+
+
+
     }
 
     function setDayFastingHours(hours) {
       const h = Math.max(0, Math.min(72, Number(hours) || 0));
       const day = getOrCreateDayForWrite(currentDate);
+      delete day.fastStart;delete day.fastEnd;delete day.fastEndManual;
       day.fastingHours = h;
       saveState();
       renderAll();
@@ -2432,10 +2749,13 @@ License: GPL-2.0+
     function openDayClosureModal() {
       const v = computeDailyVerdict(currentDate);
       const aiName = getAiName();
-      document.getElementById('closure-modal-date').textContent = currentDate;
+      el('closure-modal-date').textContent=clDate(currentDate);
+      el('closure-watch').checked=!!v.day?.activity_summary?.day_complete;
+      const balance=watchStats(v.day).balance;
+      el('closure-balance').textContent=balance==null?'Confirma solo si el registro incluye toda la jornada.':'Balance energético estimado · '+wf(balance)+' kcal';
 
       const badges = [];
-      if (v.fastH > 0) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">Ayuno ${v.fastH}h</span>`);
+      if (v.fastH > 0) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">Ayuno ${duration(Math.round(v.fastH*60))}</span>`);
       if (v.rec.inRecovery) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-gold-pale/15 text-gold-pale border border-gold-pale/40">Recuperación 24–48h</span>`);
       document.getElementById('closure-modal-badges').innerHTML = badges.join('');
 
@@ -2650,7 +2970,11 @@ License: GPL-2.0+
         if(!el(id).validity.valid)return showToast('Revisa fibra y azúcares','rose');
         if(el(id).value!=='')localMicros[k]=Number(el(id).value);
       }
-      const time = document.getElementById('m-time').value || new Date().toTimeString().slice(0, 5);
+      const time=el('m-time').value||'';
+      if(time&&!Number.isFinite(localStamp(currentDate,time)))return showToast('Revisa la hora','rose');
+      const giName=el('m-gi').value,n=el('m-available').value;
+      if(giName&&(!n||+n<0||+n>carbs+1))return showToast('Revisa los carbohidratos disponibles','rose');
+      const glycemic=giName?{confidence:'medium',complete:el('m-all').checked,items:[{name:giName,available_carbs_g:+n}]}:null;
 
       if (!name || kcal <= 0 || [protein, carbs, fat].some(n => n < 0)) {
         showToast('Revisa la descripción, las calorías y los macronutrientes', 'rose');
@@ -2661,18 +2985,27 @@ License: GPL-2.0+
       day.meals.push({
         id: 'meal_' + Date.now(),
         name, time, kcal, protein, carbs, fat,
+        timeKnown:validClock(time),glycemic,
         localMicros,notes: 'Ingreso manual'
       });
       markMealChange(day);
 
 
       ['m-name', 'm-kcal', 'm-prot', 'm-carb', 'm-fat','m-fiber','m-sugar'].forEach(id => document.getElementById(id).value = '');
+      el('m-time').value=el('m-gi').value=el('m-available').value='';el('m-all').checked=false;
       closeModal('manual-meal-modal');
       saveState();
       renderAll();
       showToast('Ingesta registrada (alimentación abierta)', 'gold');
     }
 
+    function fixHour(i){
+      const t=el('meal-hour-'+i).value;
+      if(!validClock(t)||!Number.isFinite(localStamp(currentDate,t))||localStamp(currentDate,t)>Date.now())return showToast('Revisa la hora de consumo','rose');
+      const d=getOrCreateDayForWrite(currentDate);
+      d.meals[i].time=t;d.meals[i].timeKnown=true;
+      saveState();renderAll();showToast('Hora de consumo confirmada');
+    }
     function deleteMeal(index) {
       const day = appState.days[currentDate];
       if (!day) return;
@@ -2939,7 +3272,7 @@ License: GPL-2.0+
           `micronutrientes`
         ];
         if (txt) {
-          txt.textContent = `¿Reemplazar todo el día ${currentDate}? Cambiarán: ${changes.join(', ')}. (Tus sesiones de ejercicio se conservan).`;
+          txt.textContent = `¿Reemplazar todo el día ${clDate(currentDate)}? Cambiarán: ${changes.join(', ')}. (Tus sesiones de ejercicio se conservan).`;
         }
         if (box) box.classList.remove('hidden');
         return;
@@ -3028,7 +3361,7 @@ License: GPL-2.0+
                 id: 'meal_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
                 importMicros:data.meals.length===1&&!data.supplements?.length?data.micros:null,
                 name: mealName,
-                time: m.time || new Date().toTimeString().slice(0, 5),
+                time:validClock(m.time)?m.time:'',timeKnown:validClock(m.time)&&m.time_confirmed!==false,glycemic:m.glycemic||null,
                 kcal,
                 protein: Math.max(0, Number(m.protein) || 0),
                 carbs: Math.max(0, Number(m.carbs) || 0),
@@ -3073,7 +3406,9 @@ License: GPL-2.0+
               if (s && s.name) {
                 addedSups++;
                 baseDay.supplements.push({
-                  importMicros:!addedMeals&&data.supplements.length===1?data.micros:null,
+                  importMicros:!addedMeals&&data.supplements.length===1?data.micros:nested29(s),
+                  time:validClock(s.time)?s.time:'',timeKnown:validClock(s.time)&&s.time_confirmed!==false,
+                  reference_id:typeof s.reference_id==='string'?s.reference_id:'',contribution:nested29(s),
                   kcal:Math.max(0,+s.kcal||0),protein:Math.max(0,+s.protein||0),carbs:Math.max(0,+s.carbs||0),fat:Math.max(0,+s.fat||0),
                   name: s.name,
                   dose: s.dose || '',
@@ -3173,6 +3508,7 @@ License: GPL-2.0+
       const existing = appState.days[currentDate];
       if (existing && !existing.foodClosed) {
         existing.targetsSnapshot = createCurrentSnapshot();
+      if(existing&&!existing.foodClosed)existing.fixedEnergyGoal=p.fixedDefault;
       }
       saveState();
       closeModal('settings-modal');
@@ -3210,6 +3546,9 @@ License: GPL-2.0+
         `Reglas clave (Ingesta parcial vs. Cierre diario):`,
         `- INGESTA PARCIAL (una comida, bebida o suplemento puntual): usa "micros_scope": "partial" e incluye SOLO lo recién consumido en meals, hydration_items, supplements y micros.`,
         `- CIERRE DIARIO (cuando te pida cerrar el día o recalcular totales): usa "micros_scope": "complete", coloca en "micros" el total diario de tus registros sin la rutina ni entradas manuales y deja "meals": [], "hydration_items": [] y "supplements": [] (para no repetir lo ya registrado).`,
+        'Solo usa time HH:MM si conoces la hora real. Si la hora es desconocida omítela. Nunca uses la hora de envío por defecto. Para suplementos puedes añadir time, kcal, protein, carbs, fat, reference_id y micros por producto. El objeto micros raíz incluye cada aporte una vez. Identificadores: '+Object.keys(book29).join(', ')+'.',
+        'En cada comida, si conoces carbohidratos disponibles, agrega opcionalmente "glycemic":{"confidence":"medium","complete":false,"items":[{"name":"arroz blanco cocido","available_carbs_g":35}]}. Indica gramos disponibles por ingrediente, no peso de la porción. No vuelvas a restar fibra si la etiqueta ya declara disponibles. Usa complete true solo si identificaste todas las fuentes de carbohidratos. Si hay dudas usa low u omite. Nunca inventes IG, picos de insulina ni equivalencias.',
+        'Usa los nombres exactos de esta tabla solo si coinciden alimento y preparación: '+Object.keys(gi29).join(', ')+'. BioCore calcula con sus IG locales.', 
         'No repitas ítems de Rutina Base ni entradas manuales. En cierres incluye "includes_local": false en la raíz. Los totales de micros solo deben incluir tus registros. Usa una sola clave por nutriente. D3 en UI, omega_3 en g, fibra y azucares añadidos en g. Los suplementos van solo en supplements.',
         'Reloj: combina capturas del mismo día en UN objeto {"activity_summary":{"source":"Apple Fitness","date":"AAAA-MM-DD","steps":8300,"distance_km":6.4,"active_kcal":390,"total_kcal":1900,"exercise_minutes":26,"stand_hours":9,"floors":4}}. Sustituye por datos reales. Omite campos desconocidos y fecha si no se puede confirmar. No sumes capturas ni mezcles días o personas.',
         'Apple: Moverse es la primera cifra de kcal. TOTAL es total. Ejercicio y Pararse usan el primer número, nunca la meta ni el tiempo total inferior. Zepp: consumo de actividad una vez, quema en reposo en resting_kcal y total en total_kcal. Usa números sin separador de miles, con punto decimal. Solo marca day_complete true si el usuario confirma cobertura completa. includes_sessions se indica solo si lo sabes.', 
@@ -3370,6 +3709,7 @@ License: GPL-2.0+
     }
 
     function renderAll() {
+      setCalendar29();
       const p = appState.profile;
       const bio = calculateBiometricGoals(p);
       const goalObj = bio.goals[p.goal] || bio.goals.recomp;
@@ -3393,7 +3733,7 @@ License: GPL-2.0+
       document.getElementById('btn-import-label').textContent = `Agregar con ${aiName}`;
       document.getElementById('import-modal-title').textContent = `Pegar registro de ${aiName}`;
       document.getElementById('json-input').placeholder = `Pega aquí el código que te entregó ${aiName}...`;
-      document.getElementById('supplements-subtitle').textContent = `Se agregan solos cuando los mencionas a ${aiName}`;
+      el('supplements-subtitle').textContent='Toca un elemento para conocer su función y aporte.';
       document.getElementById('btn-copy-summary-label').textContent = `Copiar resumen para ${aiName}`;
       const dailyBtnLabel = document.getElementById('btn-copy-daily-ai-label');
       if (dailyBtnLabel) dailyBtnLabel.textContent = `Copiar informe para ${aiName}`;
@@ -3412,9 +3752,9 @@ License: GPL-2.0+
       const curDayObj = getDayForRead(currentDate);
       const dayFastH = curDayObj ? (curDayObj.fastingHours || 0) : 0;
       const fastInput = document.getElementById('day-fasting-hours');
-      if (fastInput) fastInput.value = dayFastH > 0 ? dayFastH : '';
+      if (fastInput) fastInput.value = dayFastH > 0 ? Math.round(dayFastH*100)/100 : '';
 
-      const activeModeForDay = dayFastH === 20 ? '20:4' : (dayFastH === 18 ? '18:6' : (dayFastH === 16 ? '16:8' : (dayFastH === 0 ? 'Libre' : '')));
+      const activeModeForDay=goalBC(curDayObj);setupFast(curDayObj);
       document.querySelectorAll('.fast-btn').forEach(btn => {
         const active = btn.dataset.fast === activeModeForDay;
         btn.className = active
@@ -3422,8 +3762,7 @@ License: GPL-2.0+
           : 'fast-btn px-3 py-1.5 text-xs font-medium border bg-obsidian-deep border-gold-dim text-zinc-400 hover:text-zinc-200 transition';
       });
 
-      const elecBadge = document.getElementById('fasting-electrolyte-badge');
-      if (elecBadge) elecBadge.classList.toggle('hidden', dayFastH < 16);
+
 
       if (activeView === 'day') {
         renderEnergyAndMacros();
@@ -3604,7 +3943,7 @@ License: GPL-2.0+
       document.getElementById('water-current').textContent = current.toLocaleString('es-CL');
       document.getElementById('water-target').textContent = target.toLocaleString('es-CL');
       const fastH = day ? (day.fastingHours || 0) : 0;
-      const fastWaterNote = fastH >= 16 ? ` · Ayuno ${fastH}h: prioriza agua y sodio` : '';
+      const fastWaterNote='';
       document.getElementById('water-subtitle').textContent = (day?.exerciseSessions?.length > 0
         ? `Base ${baseWater.toLocaleString('es-CL')} ml + 500 ml por actividad`
         : `Meta base${appState.profile.dryClimate ? ' (clima seco/altura)' : ''}: ${baseWater.toLocaleString('es-CL')} ml`) + fastWaterNote;
@@ -3649,6 +3988,7 @@ License: GPL-2.0+
       const countEl = document.getElementById('supplements-count');
       const items = [...(day?.supplements||[]),...activeRoutine(day)];
 
+      renderEducation(day);
       countEl.textContent = `${items.length} ${items.length === 1 ? 'activo' : 'activos'}`;
 
       if (items.length === 0) {
@@ -3661,24 +4001,24 @@ License: GPL-2.0+
         return;
       }
 
-      list.innerHTML = items.map((sup, idx) => {
-        const isFerment = /fermento|probi[oó]tico|infusi[oó]n|infusion/i.test(sup.type || '');
-        const badgeStyle = isFerment
-          ? 'bg-pneuma-deep/25 border-pneuma-core/45 text-pneuma-glow'
-          : 'bg-gold-pale/15 border-gold-pale/40 text-gold-pale';
-        const typeTagStyle = isFerment
-          ? 'bg-pneuma-core/20 text-pneuma-glow'
-          : 'bg-gold-pale/15 text-gold-pale';
+      list.innerHTML=items.map(item29).join('');
 
-        return `
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border ${badgeStyle} text-xs">
-            <span class="font-semibold">${escapeText(sup.name)}</span>
-            ${sup.dose ? `<span class="text-[10px] font-mono opacity-80">· ${escapeText(sup.dose)}</span>` : ''}
-            ${sup.type ? `<span class="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full ${typeTagStyle}">${escapeText(sup.type)}</span>` : ''}
-            <button onclick="removeSupplement(${idx})" title="Quitar" class="ml-0.5 opacity-60 hover:opacity-100 text-xs leading-none">✕</button>
-          </div>
-        `;
-      }).join('');
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 
     function renderMicros() {
@@ -3773,6 +4113,7 @@ License: GPL-2.0+
       const day = getDayForRead(currentDate);
       const meals = day ? day.meals : [];
       const list = document.getElementById('meals-list');
+      el('gl-day').textContent=glSummary([currentDate]);
       document.getElementById('meals-count-subtitle').textContent = `${meals.length} ${meals.length === 1 ? 'entrada registrada' : 'entradas registradas'}`;
 
       const closureText = document.getElementById('closure-bar-text');
@@ -3824,7 +4165,7 @@ License: GPL-2.0+
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-[10px] font-mono px-2 py-0.5 bg-pneuma-deep/25 text-pneuma-glow border border-pneuma-core/30">${escapeText(m.time)}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 bg-pneuma-deep/25 text-pneuma-glow border border-pneuma-core/30">${escapeText(m.time||'—')}</span>
                 <h4 class="text-xs sm:text-sm font-semibold text-white leading-snug">${escapeText(m.name)}</h4>
               </div>
               ${m.notes ? `<p class="text-[11px] text-zinc-400 mt-1">${escapeText(m.notes)}</p>` : ''}
@@ -3839,6 +4180,10 @@ License: GPL-2.0+
             <span class="text-pneuma-glow">C: <strong>${escapeText(m.carbs)}g</strong></span>
             <span class="text-amber-300">G: <strong>${escapeText(m.fat)}g</strong></span>
           </div>
+          <details class="feature29"><summary>${m.timeKnown?'Corregir hora':'Confirmar hora de consumo'}</summary>
+          <div class="bc-fields"><label>Hora local<input type="time" id="meal-hour-${idx}" value="${validClock(m.time)?m.time:''}"></label><div class="bc-actions"><button onclick="fixHour(${idx})">Guardar hora</button></div></div>
+          <small>Solo las horas confirmadas intervienen en el ayuno automático.</small></details>
+          ${glCard(m)}
         </div>
       `).join('');
     }
@@ -3874,19 +4219,19 @@ License: GPL-2.0+
       const alerts = [];
 
       // Evaluación de ruptura de ayuno
-      if (fastH >= 14 && meals.length > 0) {
-        const firstMeal = [...meals].sort((a, b) => (a.time || '').localeCompare(b.time || ''))[0];
-        if (firstMeal.protein >= 25) {
-          alerts.push(`✅ Buena ruptura de ayuno (${fastH}h): primera comida con ${Math.round(firstMeal.protein)}g de proteína.`);
-        } else if (firstMeal.protein < 15 && firstMeal.carbs >= 25) {
-          alerts.push(`⚠️ Ruptura de ayuno (${fastH}h) baja en proteína (${Math.round(firstMeal.protein)}g) y alta en carbos (${Math.round(firstMeal.carbs)}g): puede disparar antojos nocturnos.`);
-        }
-      }
+      if(water<waterTarget*0.7){
 
-      // Alerta de electrolitos / hidratación
-      if (fastH >= 16 && water < waterTarget * 0.8) {
-        alerts.push(`💧 Ayuno prolongado (${fastH}h) con hidratación al ${Math.round((water / waterTarget) * 100)}%: prioriza agua y sodio.`);
-      } else if (water < waterTarget * 0.7) {
+
+
+
+
+
+
+
+
+
+
+
         alerts.push(`💧 Hidratación baja (${water.toLocaleString('es-CL')} / ${waterTarget.toLocaleString('es-CL')} ml).`);
       }
 
@@ -3908,7 +4253,7 @@ License: GPL-2.0+
         if (day.micros.azucares !== null && day.micros.azucares > 30) {
           alerts.push(`🍬 Azúcares añadidos sobre el límite (${day.micros.azucares}g / 30g).`);
         }
-        if (day.micros.sodio !== null && day.micros.sodio > 2300 && fastH < 16) {
+        if (day.micros.sodio !== null && day.micros.sodio > 2300) {
           alerts.push(`🧂 Sodio sobre referencia (${Math.round(day.micros.sodio)} mg / 2.300 mg).`);
         }
       }
@@ -3939,7 +4284,7 @@ License: GPL-2.0+
       if (!isClosed) {
         badges.push('<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pneuma-deep/25 text-pneuma-glow border border-pneuma-core/40">Registro en curso</span>');
       }
-      if (v.fastH > 0) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">Ayuno ${v.fastH}h</span>`);
+      if (v.fastH > 0) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-pneuma-deep/30 text-pneuma-glow border border-pneuma-core/40">Ayuno ${duration(Math.round(v.fastH*60))}</span>`);
       if (v.rec.inRecovery) badges.push(`<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-gold-pale/15 text-gold-pale border border-gold-pale/40">Recuperación 24–48h</span>`);
       document.getElementById('verdict-context-badges').innerHTML = badges.join('');
 
@@ -4015,12 +4360,13 @@ License: GPL-2.0+
       const lines = [
         `Actúa como analista nutricional conectado a Kairéon BioCore. Evalúa este cierre diario y dame: 1) Veredicto breve, 2) Aciertos, 3) Puntos débiles y 4) UN solo ajuste concreto para mañana.`,
         ``,
-        `### Fuente: Kairéon BioCore v${APP_VERSION} · Fecha: ${currentDate} (${v.day && v.day.foodClosed ? 'Cerrado' : 'Parcial'})`,
+        `### Fuente: Kairéon BioCore v${APP_VERSION} · Fecha: ${clDate(currentDate)} (${v.day && v.day.foodClosed ? 'Cerrado' : 'Parcial'})`,
         `- **Perfil y meta:** ${p.sex === 'female' ? 'Mujer' : 'Hombre'}, ${p.age}a, ${p.height}cm, ${p.weight}kg | Objetivo: ${v.targets.goalLabel} (${v.totalTarget} kcal con actividad, ${v.targets.protein}g P)`,
-        ...(v.day?.activity_summary?['- Reloj · '+watchStats(v.day).detail]:[]),
-        `- **Contexto metabólico:** Ayuno manual: ${v.fastH}h | Ventana de recuperación: ${v.rec.inRecovery ? `Sí (post-${v.rec.sourceName}, hace ${v.rec.daysAgo * 24}h)` : 'No'} | Actividad hoy: ${exStr}`,
+        ...(v.day?.activity_summary&&watchStats(v.day).detail?['- Reloj · '+watchStats(v.day).detail]:[]),
+        `- **Contexto metabólico:** Ayuno: ${v.fastH?duration(Math.round(v.fastH*60)):'sin duración confirmada'} | Ventana de recuperación: ${v.rec.inRecovery ? `Sí (post-${v.rec.sourceName}, hace ${v.rec.daysAgo * 24}h)` : 'No'} | Actividad hoy: ${exStr}`,
         `- **Totales (Real vs Meta):** ${Math.round(v.totals.kcal)} / ${v.totalTarget} kcal (${v.balanceLabel}) | P: ${Math.round(v.totals.protein)}/${v.targets.protein}g | C: ${Math.round(v.totals.carbs)}/${v.targets.carbs}g | G: ${Math.round(v.totals.fat)}/${v.targets.fat}g`,
         `- **Hidratación:** ${v.water} / ${v.waterTarget} ml | **Suplementos:** ${sups}`,
+        glSummary([currentDate]),
         `- **Micros clave:** Fibra: ${v.day && v.day.micros.fibra !== null ? v.day.micros.fibra + 'g' : 'sin dato'} | Azúc. añadidos: ${v.day && v.day.micros.azucares !== null ? v.day.micros.azucares + 'g' : 'sin dato'} | Sodio: ${v.day && v.day.micros.sodio !== null ? Math.round(v.day.micros.sodio) + 'mg' : 'sin dato'} | Magnesio: ${v.day && v.day.micros.magnesio !== null ? Math.round(v.day.micros.magnesio) + 'mg' : 'sin dato'}`,
         ``,
         `### Línea de tiempo de comidas`
@@ -4028,6 +4374,7 @@ License: GPL-2.0+
 
       sortedMeals.forEach(m => {
         lines.push(`- ${m.time || '--:--'} | ${m.name} — ${Math.round(m.kcal)} kcal (P:${Math.round(m.protein)}g, C:${Math.round(m.carbs)}g, G:${Math.round(m.fat)}g)`);
+        const gl=glucose29(m);if(gl)lines.push('  Carga glucémica '+(gl.partial?'parcial':'estimada')+' · '+glNum(gl.total)+' · confianza '+gl.confidence+'. No es una medición de insulina.');
       });
 
       const text = lines.join('\n');
@@ -4333,6 +4680,7 @@ License: GPL-2.0+
           <div class="font-mono text-base font-bold text-white shrink-0">${w.avgProt !== null ? `${w.avgProt} g/día` : '—'}</div>
         </div>
 
+        ${weekly29(weekDates)?`<div class="monolith-subcard p-3.5 feature29"><b>Ayuno y carga glucémica</b><p>${weekly29(weekDates)}</p></div>`:""}
         <div class="monolith-subcard p-3.5 flex items-center justify-between gap-2">
           <div>
             <div class="text-xs font-semibold text-pneuma-glow">Agua registrada · ${w.waterDays} ${w.waterDays === 1 ? 'día' : 'días'}</div>
@@ -4455,6 +4803,7 @@ License: GPL-2.0+
       lines.push(`Actúa como analista nutricional. Evalúa este resumen semanal de BioCore y dame: 1) Veredicto semanal, 2) Patrón principal detectado y 3) UN ajuste estratégico para la próxima semana.`);
       lines.push('');
       lines.push(`Fuente: Kairéon BioCore v${APP_VERSION} · ${rangeStr} · ${statusTag}`);
+      lines.push(fastWeek(weekDates),glSummary(weekDates));
       if (fastingDays > 0) {
         lines.push(`Ayuno · ${fastingDays} día(s) registrados, promedio ${Math.round((sumFastHours / fastingDays) * 10) / 10}h.`);
       }
