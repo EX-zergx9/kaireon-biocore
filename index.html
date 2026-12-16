@@ -508,14 +508,34 @@ License: GPL-2.0+
 #bc-watch [hidden]{display:none}
 #bc-coverage,#bc-count{color:#d5b6ff;font:500 13px monospace}
 </style>
-</head>
+<style>
+[hidden]{display:none!important}#toast-container{z-index:150}
+.notice292{margin:12px auto;padding:16px;max-width:52rem;color:#f4e6ca;border:1px solid #86694e;border-radius:14px;background:#1d1922;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.notice292 h2{font-size:21px;margin-bottom:8px}.notice292 button,.file292{display:inline-block;margin:8px 6px 0 0;padding:10px 14px;color:#ecd1ff;background:#30283e;border:1px solid #67537e;border-radius:8px;cursor:pointer;font-size:13px}
+#persist292{position:sticky;top:0;z-index:110;border-color:#dc849b}
+#cfg-live-preview,#review-history292{white-space:pre-line}#review-history292{max-height:35vh;overflow:auto;margin-top:12px}
+.file292 input{display:block;max-width:100%;margin-top:6px}.file292{max-width:100%}
+</style></head>
 <body class="min-h-screen font-sans antialiased selection:bg-pneuma-core/30 selection:text-gold-pale pb-20 md:pb-12">
 
   <!-- Toast Notification Container (Sin alert/confirm) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
   <!-- ==================== 1. CABECERA KAIRÉON BIOCORE ==================== -->
-  <header class="kai-header">
+  <aside hidden id="persist292" class="notice292" role="alert"><div id="save-info292"></div><button onclick="retry292()">Reintentar guardado</button><button onclick="exportBackup()">Descargar mis cambios</button></aside>
+  <aside hidden id="low292" class="notice292" role="status">Meta manual por debajo del umbral de BioCore. Revisa tu pauta con un profesional de salud. Puedes cambiarla en Perfil.</aside>
+  <section hidden id="review292" class="notice292">
+    <h2>BioCore · Revisión del historial</h2><p id="review-reason292" role="alert"></p>
+    <button id="fix292" onclick="openModal('settings-modal')">Revisar perfil y metas</button>
+    <button id="review-export292" onclick="exportBackup()">Descargar respaldo</button>
+    <button id="raw292" onclick="downloadCorruptBackup()">Descargar original</button>
+    <button id="read-again292" onclick="init()">Reintentar lectura</button>
+    <button id="review-undo292" onclick="undoLastRestore()">Deshacer restauración</button>
+    <label class="file292" id="review-import292">Restaurar respaldo JSON<input type="file" accept=".json,application/json" onchange="importBackup(event)"></label>
+    <button id="start292" onclick="resetDamaged292()">Crear perfil nuevo</button>
+    <div id="review-history292"></div>
+  </section>
+  <header id="header292" class="kai-header">
     <div class="kai-mast">
       <!-- Grabado Paramétrico Ligero del Casco EX-01 Kairéon -->
       <svg class="kai-shell" viewBox="0 0 560 185" aria-hidden="true" focusable="false">
@@ -545,7 +565,7 @@ License: GPL-2.0+
             <path d="M1 10Q20 -7 39 10Q20 27 1 10Z" stroke="currentColor"/>
             <circle cx="20" cy="10" r="4" fill="currentColor"/>
           </svg>
-          BLACKMORA · EX-01 KAIRÉON <span id="app-version-badge" class="text-zinc-400">v2.9.0</span>
+          BLACKMORA · EX-01 KAIRÉON <span id="app-version-badge" class="text-zinc-400">v2.9.2</span>
         </p>
         <h1>BioCore</h1>
         <p id="kai-deck-subtitle" class="kai-deck">Núcleo de alimentación y telemetría biológica</p>
@@ -590,7 +610,7 @@ License: GPL-2.0+
   </header>
 
   <!-- ==================== CONTENIDO PRINCIPAL (COLUMNA ÚNICA COMPLETA EN PC Y MÓVIL) ==================== -->
-  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+  <main id="main292" class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
 
     <!-- Recordatorio discreto de respaldo (solo visible si hay >=3 días sin respaldar en 7+ días) -->
     <div id="backup-reminder-banner" class="hidden p-3.5 bg-obsidian-abyss border border-gold-pale/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
@@ -774,7 +794,7 @@ License: GPL-2.0+
             </button>
           </div>
           <div id="verdict-kpis" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
-          <p id="nutrient-note" hidden>Cambiaste las comidas después del último total de nutrientes. Actualízalo con el cierre de tu Gem.</p>
+          <p id="nutrient-note" hidden>Cambiaste las comidas después del último total de nutrientes. Actualízalo con el cierre de tu IA.</p>
           <div id="verdict-coverage-line" class="hidden text-[11px] font-mono text-zinc-400"></div>
           <ul id="verdict-alerts" class="space-y-1 text-[11px] text-zinc-300"></ul>
         </div>
@@ -871,23 +891,6 @@ License: GPL-2.0+
 <div class="bc-actions"><button onclick="saveWatch()">Guardar resumen</button><button id="bc-remove" onclick="saveWatch(true)">Quitar reloj</button></div></details></div>
 <div class="muted29">Entrenamientos</div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button onclick="requestRestDay()" data-ex="Descanso" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">Descanso</button>
             <button onclick="addExerciseSession('Caminata', 180, 'low')" data-ex="Caminata" class="ex-btn px-3 py-2 text-xs font-medium border transition active:scale-95">+ Caminata (+180)</button>
@@ -945,16 +948,8 @@ License: GPL-2.0+
 <details><summary>Registrar solo la duración</summary><p>Reemplaza el horario de esta fecha por una duración manual.</p><div class="bc-fields"><label>Horas<input type="number" min="0" max="72" id="day-fasting-hours" step="any"></label><div class="bc-actions"><button onclick="if(el('day-fasting-hours').value!=='')onManualFastingInput(el('day-fasting-hours').value)">Guardar horas</button></div></div></details>
 </details></div>
 
-
-
-
-
-
-
-
-
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-3 sm:pt-0 border-gold-dim">
-          <button onclick="openModal('settings-modal')" id="profile-summary-strip" title="Editar perfil biométrico" class="text-xs font-mono text-zinc-400 hover:text-gold-pale transition text-left">37a · 1.73m · 79kg</button>
+          <button onclick="openModal('settings-modal')" id="profile-summary-strip" title="Editar perfil biométrico" class="text-xs font-mono text-zinc-400 hover:text-gold-pale transition text-left">Perfil sin configurar</button>
           <span id="header-goal-badge" class="sr-only"></span>
           <select aria-label="Objetivo nutricional" id="goal-selector" onchange="changeGoal(this.value)" class="bg-obsidian-abyss border border-gold-dim text-xs font-medium text-gold-pale px-3 py-2 focus:outline-none focus:border-gold-pale cursor-pointer">
             <option value="recomp">Recomposición</option>
@@ -992,7 +987,7 @@ License: GPL-2.0+
 
         <div class="mt-5 p-3.5 bg-obsidian-deep/80 border border-gold-dim text-xs text-zinc-300 flex items-start gap-2.5">
           <span class="text-gold-pale text-sm leading-none mt-0.5">✦</span>
-          <span id="micro-insight-text">Sincroniza tu reporte con Xely para visualizar tu cobertura de vitaminas y minerales del día.</span>
+          <span id="micro-insight-text">Sincroniza tu reporte con tu IA para visualizar tu cobertura de vitaminas y minerales del día.</span>
         </div>
       </details>
 
@@ -1001,7 +996,7 @@ License: GPL-2.0+
     <!-- ==================== VISTA 2: SEMANA (COLUMNA ÚNICA COMPLETA) ==================== -->
     <div id="week-view" class="hidden space-y-5">
 
-      <!-- 1. Balance frente a tu meta + Cobertura + Copiar Resumen para Xely -->
+      <!-- 1. Balance frente a tu meta + Cobertura + Copiar Resumen para tu IA -->
       <section class="monolith-card p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
           <div>
@@ -1015,7 +1010,7 @@ License: GPL-2.0+
 
           <button onclick="copyWeeklySummaryForXely()" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-obsidian-deep hover:bg-pneuma-deep/30 border border-gold-pale/45 text-gold-pale text-xs font-semibold whitespace-nowrap active:scale-95 transition shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-            <span id="btn-copy-summary-label">Copiar resumen para Xely</span>
+            <span id="btn-copy-summary-label">Copiar resumen para tu IA</span>
           </button>
         </div>
 
@@ -1081,7 +1076,7 @@ License: GPL-2.0+
       <div class="flex items-center justify-between border-b border-gold-dim pb-3">
         <div>
           <h3 id="import-modal-title">Pegar registro de IA</h3>
-          <p class="text-xs text-zinc-400">Pega el reporte de tu Gem y revisa qué se guardará para <strong id="import-date-label"></strong>.</p>
+          <p class="text-xs text-zinc-400">Pega el reporte de tu IA y revisa qué se guardará para <strong id="import-date-label"></strong>.</p>
         </div>
         <button onclick="closeModal('import-modal')" class="p-2 text-zinc-400 hover:text-white hover:bg-white/5">✕</button>
       </div>
@@ -1129,7 +1124,7 @@ License: GPL-2.0+
 
       <!-- Opciones avanzadas y ayuda de primera vez (plegadas por defecto) -->
       <details class="pt-3 border-t border-gold-dim space-y-3">
-        <summary class="cursor-pointer text-xs font-medium text-zinc-400 hover:text-gold-pale select-none">Opciones avanzadas / Primera vez (Reemplazar día, Gem o Ejemplo) ▾</summary>
+        <summary class="cursor-pointer text-xs font-medium text-zinc-400 hover:text-gold-pale select-none">Opciones avanzadas / Primera vez (Reemplazar día, IA o ejemplo) ▾</summary>
 
         <div class="mt-3 space-y-3">
           <!-- Modo de Importación -->
@@ -1145,14 +1140,14 @@ License: GPL-2.0+
             </label>
           </div>
 
-          <!-- Bloque de Conexión con Gem de Gemini -->
+          <!-- Bloque de Conexión con Gem de IA -->
           <div class="p-3.5 bg-obsidian-deep/90 border border-gold-pale/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div class="text-xs font-semibold text-gold-pale">¿Usas tu propio Gem en Gemini?</div>
+              <div class="text-xs font-semibold text-gold-pale">¿Quieres configurar tu IA?</div>
               <div class="text-[11px] text-zinc-400 mt-0.5">Copia las instrucciones para que tu IA siempre responda en formato BioCore.</div>
             </div>
             <button onclick="copyGemInstructions()" class="px-3.5 py-2 bg-gold-pale/15 hover:bg-gold-pale/25 border border-gold-pale/45 text-gold-pale font-semibold text-xs whitespace-nowrap active:scale-95 transition">
-              ✦ Copiar instrucciones para mi Gem
+              ✦ Copiar instrucciones para mi IA
             </button>
           </div>
 
@@ -1235,11 +1230,11 @@ License: GPL-2.0+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
           <label class="block text-zinc-400 mb-1">Tu nombre (opcional)</label>
-          <input type="text" id="cfg-name" placeholder="Ej. Palto, Anesska, Jocy" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
+          <input type="text" id="cfg-name" placeholder="Ej. Camila" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
         </div>
         <div>
           <label class="block text-zinc-400 mb-1">Nombre de tu IA</label>
-          <input type="text" id="cfg-ainame" placeholder="Gemini" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
+          <input type="text" id="cfg-ainame" placeholder="IA" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
         </div>
       </div>
 
@@ -1284,7 +1279,10 @@ License: GPL-2.0+
       </div>
 
       <!-- Vista Previa en Vivo de Metas Calculadas -->
-      <div id="cfg-live-preview" class="p-3.5 bg-obsidian-deep/90 border border-pneuma-core/35 text-xs space-y-1.5">
+      <label class="block text-xs text-zinc-400">Objetivo del perfil
+        <select id="cfg-goal292" onchange="updateSettingsPreview()" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white"><option value="maint">Mantenimiento</option><option value="recomp">Recomposición</option><option value="surplus">Superávit limpio</option></select>
+      </label>
+      <div id="cfg-live-preview"  class="p-3.5 bg-obsidian-deep/90 border border-pneuma-core/35 text-xs space-y-1.5">
         <!-- Renderizado dinámico -->
       </div>
 
@@ -1321,7 +1319,7 @@ License: GPL-2.0+
             <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
           </label>
           <button onclick="copyGemInstructions()" class="px-3.5 py-2 bg-obsidian-deep hover:bg-white/5 border border-gold-pale/35 text-zinc-200 text-xs font-medium transition">
-            ✦ Prompt para mi Gem
+            ✦ Prompt para mi IA
           </button>
         </div>
 
@@ -1345,11 +1343,19 @@ License: GPL-2.0+
               </button>
             </div>
           </details>
+          <div id="recovery-tools" class="hidden pt-1 flex flex-wrap gap-2">
+            <button id="btn-undo-restore" onclick="undoLastRestore()" class="hidden px-3 py-1.5 bg-pneuma-deep/30 hover:bg-pneuma-deep/45 border border-pneuma-core/45 text-pneuma-glow text-[11px] font-semibold active:scale-95 transition">
+              ↶ Deshacer última restauración
+            </button>
+            <button id="btn-download-corrupt" onclick="downloadCorruptBackup()" class="hidden px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/45 text-rose-300 text-[11px] font-semibold active:scale-95 transition">
+              ⬇ Descargar datos dañados
+            </button>
+          </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-gold-dim">
-        <span class="text-[10px] font-mono text-zinc-500">Kairéon BioCore v2.9.0 · Schema v2</span>
+        <span class="text-[10px] font-mono text-zinc-500">Kairéon BioCore v2.9.2 · Schema v2</span>
         <div class="flex items-center gap-2">
           <button onclick="closeModal('settings-modal')" class="px-4 py-2 bg-obsidian-deep text-zinc-400 text-xs">Cerrar</button>
           <button onclick="saveProfileSettings()" class="px-5 py-2 bg-gold-pale text-[#060609] font-bold text-xs">Guardar Perfil</button>
@@ -1364,17 +1370,17 @@ License: GPL-2.0+
       <div class="border-b border-gold-dim pb-3">
         <p class="text-[10px] font-mono uppercase tracking-[0.2em] text-gold-pale mb-1">EX-01 KAIRÉON · CONFIGURACIÓN INICIAL</p>
         <h3>Bienvenido a BioCore</h3>
-        <p class="text-xs text-zinc-400">Ajusta tus datos en 30 segundos para calcular tus calorías, macros y micronutrientes reales. Todo se guarda de forma privada en tu dispositivo.</p>
+        <p class="text-xs text-zinc-400">Completa tus datos para estimar tus metas. El historial se guarda en este navegador. Si ya usabas BioCore, puedes restaurar tu respaldo JSON.</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div>
           <label class="block text-zinc-400 mb-1">Tu nombre (opcional)</label>
-          <input type="text" id="ob-name" placeholder="Ej. Palto, Anesska, Jocy" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
+          <input type="text" id="ob-name" placeholder="Ej. Camila" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
         </div>
         <div>
           <label class="block text-zinc-400 mb-1">Nombre de tu IA</label>
-          <input type="text" id="ob-ainame" value="Gemini" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
+          <input type="text" id="ob-ainame" value="IA" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white focus:border-gold-pale focus:outline-none">
         </div>
       </div>
 
@@ -1388,15 +1394,15 @@ License: GPL-2.0+
         </div>
         <div>
           <label class="block text-zinc-400 mb-1">Edad</label>
-          <input type="number" id="ob-age" value="30" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+          <input type="number" id="ob-age" required min="18" max="90" placeholder="Ej. 30" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
         </div>
         <div>
           <label class="block text-zinc-400 mb-1">Estatura (cm)</label>
-          <input type="number" id="ob-height" value="170" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+          <input type="number" id="ob-height" required min="120" max="230" placeholder="Ej. 170" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
         </div>
         <div>
           <label class="block text-zinc-400 mb-1">Peso (kg)</label>
-          <input type="number" step="0.1" id="ob-weight" value="70" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
+          <input type="number" step="0.1" id="ob-weight" required min="30" max="250" placeholder="Ej. 70" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-white font-mono">
         </div>
       </div>
 
@@ -1413,8 +1419,8 @@ License: GPL-2.0+
         <div>
           <label class="block text-zinc-400 mb-1">Objetivo inicial</label>
           <select id="ob-goal" class="w-full bg-obsidian-deep border border-gold-dim px-3 py-2 text-gold-pale focus:border-gold-pale focus:outline-none">
-            <option value="recomp" selected>Déficit / Recomposición (-12%)</option>
-            <option value="maint">Mantenimiento</option>
+            <option value="recomp">Déficit / Recomposición (-12%)</option>
+            <option value="maint" selected>Mantenimiento</option>
             <option value="surplus">Superávit Limpio (+10%)</option>
           </select>
         </div>
@@ -1433,10 +1439,11 @@ License: GPL-2.0+
         <div>3. Pulsa <strong class="text-white">+ Agregar con IA</strong>, pégalo y guarda.</div>
       </div>
 
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-gold-dim">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-gold-dim" style="flex-wrap:wrap">
         <button onclick="copyGemInstructions(document.getElementById('ob-ainame').value)" class="px-3.5 py-2 bg-obsidian-deep border border-gold-dim text-zinc-300 hover:text-gold-pale text-xs font-medium transition">
-          ✦ Copiar prompt para mi Gem
+          ✦ Copiar prompt para mi IA
         </button>
+        <label class="file292">Ya tengo un respaldo<input type="file" accept=".json,application/json" onchange="importBackup(event)"></label>
         <button onclick="saveOnboarding()" class="px-5 py-2.5 bg-gold-pale text-[#060609] font-bold text-xs active:scale-95 transition">
           Comenzar en BioCore
         </button>
@@ -1483,8 +1490,25 @@ License: GPL-2.0+
   <!-- ==================== JAVASCRIPT CORE ==================== -->
   <script>
     // 0. VERSIONADO KAIRÉON BIOCORE
-    const APP_VERSION = '2.9.0';
+    const APP_VERSION = '2.9.2';
     const SCHEMA_VERSION = 2;
+    const STORAGE_KEY = 'kaireon_biocore_v1';
+    const PREV_KEY = 'kaireon_biocore_prev';
+    const CORRUPT_KEY = 'kaireon_biocore_corrupt_backup';
+    const PROFILE_LIMITS = { age: [18, 90], height: [120, 230], weight: [30, 250], kcal: [800, 6000], protein: [20, 400] };
+
+    function validateBiometrics(age, height, weight) {
+      const [a0, a1] = PROFILE_LIMITS.age, [h0, h1] = PROFILE_LIMITS.height, [w0, w1] = PROFILE_LIMITS.weight;
+      if (!(age >= a0 && age <= a1)) return `Edad: BioCore calcula metas para adultos (${a0}–${a1} años).`;
+      if (!(height >= h0 && height <= h1)) return `Estatura: ingresa un valor entre ${h0} y ${h1} cm.`;
+      if (!(weight >= w0 && weight <= w1)) return `Peso: ingresa un valor entre ${w0} y ${w1} kg.`;
+      return null;
+    }
+
+    function safeId(value, fallback) {
+      const s = String(value ?? '').replace(/[^\w-]/g, '').slice(0, 64);
+      return s || fallback;
+    }
 
     // 1. CONFIGURACIÓN BIOMÉTRICA Y 16 MICRONUTRIENTES ADAPTABLES POR SEXO
     const ACTIVITY_FACTORS = {
@@ -1632,9 +1656,9 @@ License: GPL-2.0+
 
     function calculateBiometricGoals(profile) {
       const sex = profile.sex === 'female' ? 'female' : 'male';
-      const weight = Number(profile.weight) || 75;
-      const height = Number(profile.height) || 170;
-      const age = Number(profile.age) || 30;
+      const {weight,height,age}=profile;
+
+
       const actKey = ACTIVITY_FACTORS[profile.activityLevel] ? profile.activityLevel : 'moderate';
       const factor = ACTIVITY_FACTORS[actKey].factor;
 
@@ -1646,15 +1670,20 @@ License: GPL-2.0+
       const manualKcal = profile.manualKcal && Number(profile.manualKcal) > 0 ? Math.round(Number(profile.manualKcal)) : null;
       const manualProt = profile.manualProtein && Number(profile.manualProtein) > 0 ? Math.round(Number(profile.manualProtein)) : null;
 
+      const kcalFloor = sex === 'male' ? 1500 : 1200;
+
       function buildGoal(label, kcalMult, protPerKg) {
-        const kcal = manualKcal || Math.round((tdee * kcalMult) / 10) * 10;
+        const kcal = manualKcal || Math.max(kcalFloor, Math.round((tdee * kcalMult) / 10) * 10);
         const protein = manualProt || Math.round(weight * protPerKg);
-        const carbs = Math.max(0, Math.round((kcal - (protein * 4) - (fatGrams * 9)) / 4));
-        return { label, kcal, protein, carbs, fat: fatGrams };
+        const protKcal = protein * 4;
+        const fat=fatGrams, incompatible=protKcal+fat*9>kcal;
+        const carbs = Math.max(0, Math.round((kcal - protKcal - (fat * 9)) / 4));
+        return { label, kcal, protein, carbs, fat, incompatible };
       }
 
       return {
         bmr: Math.round(bmr),
+        kcalFloor,
         tdee,
         baseWater,
         fiber: getFiberTargetForSex(sex),
@@ -1673,18 +1702,18 @@ License: GPL-2.0+
       weightLog: [],
       profile: {
         name: '',
-        aiName: 'Gemini',
+        aiName: 'IA',
         sex: 'male',
-        age: 37,
-        height: 173,
-        weight: 79,
-        activityLevel: 'moderate',
+        age: 30,
+        height: 170,
+        weight: 70,
+        activityLevel: 'light',
         dryClimate: false,
         manualKcal: null,
         manualProtein: null,
-        goal: 'recomp',
-        fastingMode: '20:4',
-        isFasting: true,
+        goal: 'maint',
+        fastingMode: 'Libre',
+        isFasting: false,
         onboarded: false
       },
       days: {}
@@ -1760,7 +1789,7 @@ License: GPL-2.0+
       if(!Number.isFinite(t)||currentDate>todayBC()||stop&&(!Number.isFinite(e)||e<=t||e>Date.now()))return showToast('Revisa las fechas y horas del ayuno','rose');
       const d=getOrCreateDayForWrite(currentDate);
       d.fastGoal=goalBC(d); d.fastStart=start; d.fastEndManual=stop||null;
-      refreshFast(d,currentDate);saveState();renderAll();el('fast-edit').open=false;
+      refreshFast(d,currentDate);if(!saveState())return;renderAll();el('fast-edit').open=false;
       showToast(d.fastEnd?'Ayuno guardado · '+duration(Math.round(d.fastingHours*60)):'Inicio guardado');
     }
     function paintFast(){
@@ -1794,9 +1823,9 @@ License: GPL-2.0+
       return ds.length?'Objetivo alcanzado en '+ds.filter(d=>d.fastingHours>=parseInt(d.fastGoal)).length+'/'+ds.length+' ayunos con horario y meta · Inicio medio '+avg('fastStart')+' · Fin medio '+avg('fastEnd'):'';
     }
     if(typeof setInterval==='function')setInterval(()=>{
-      if(activeView!=='day')return;
+      if(lock292||dirty292||profileIssue(appState.profile)||activeView!=='day')return;
       const d=appState.days[currentDate];if(!d?.fastStart||d.fastEnd)return;
-      refreshFast(d,currentDate); if(d.fastEnd){saveState();renderAll()}else paintFast();
+      refreshFast(d,currentDate); if(d.fastEnd){if(!saveState())return;renderAll()}else paintFast();
     },15000);
     function watchCard(d){
       const a=d?.activity_summary;
@@ -1814,11 +1843,9 @@ License: GPL-2.0+
     }
     function confirmWatch(value){
       const d=getOrCreateDayForWrite(currentDate);if(!d.activity_summary)return;
-      d.activity_summary.day_complete=value;saveState();renderAll();
+      d.activity_summary.day_complete=value;if(!saveState())return;renderAll();
       if(d.foodClosed)openDayClosureModal();
     }
-
-
 
     const ods='https://ods.od.nih.gov/factsheets/';
     const refs29={
@@ -1904,8 +1931,6 @@ License: GPL-2.0+
       <p>${supHistory(s)}</p>${id?refLink(id):''}</details>
       <button aria-label="Quitar ${escapeText(s.name).replaceAll('"','&quot;')}" onclick="removeSupplement(${i})">Quitar</button></div>`;
     }
-
-
 
     // Promedios con glucosa de referencia. Atkinson et al., 2008, tabla 1.
     const gi29={'pan blanco de trigo':75,'pan integral de trigo':74,'arroz blanco cocido':73,'arroz integral cocido':68,'espagueti blanco':49,'espagueti integral':48,'avena tradicional cocida':55,'avena instantánea cocida':79,'manzana cruda':36,'naranja cruda':43,'plátano crudo':51,'papa cocida':78,'zanahoria cocida':39,'leche entera':39,'garbanzos':28,'lentejas':32,'azúcar de mesa':65,'miel':61,'bebida azucarada':59,'jugo de naranja':50,'tortilla de maíz':46,'hojuelas de maíz':81,'chocolate':40};
@@ -2001,7 +2026,7 @@ License: GPL-2.0+
       const r=day.routine??={};
       if(key==='grams'){
         r.grams=Number(el('bc-grams').value);
-        if(!r.fibra){saveState();renderAll();return}
+        if(!r.fibra){if(!saveState())return;renderAll();return}
       }else{
         r[key]=!r[key];
         day.routineTimes??={};
@@ -2015,7 +2040,7 @@ License: GPL-2.0+
         }
       }
       day.foodClosed=false;
-      consolidate(day);saveState();renderAll();
+      consolidate(day);if(!saveState())return;renderAll();
     }
     const watchFields={steps:'Pasos',active_kcal:'kcal activas',distance_km:'Distancia (km)',exercise_minutes:'Ejercicio (min)',total_kcal:'Gasto total (kcal)',resting_kcal:'Reposo (kcal)',stand_hours:'Horas de pie',floors:'Pisos subidos'};
     const watchInput=k=>el(k==='steps'?'bc-steps':k==='active_kcal'?'bc-kcal':'watch-'+k);
@@ -2094,7 +2119,7 @@ License: GPL-2.0+
     }
     function setFixedGoal(fixed){
       const d=getOrCreateDayForWrite(currentDate);
-      d.fixedEnergyGoal=fixed;saveState();renderAll();
+      d.fixedEnergyGoal=fixed;if(!saveState())return;renderAll();
     }
     function saveWatch(clear=false){
       try{
@@ -2106,19 +2131,17 @@ License: GPL-2.0+
             raw[k]=watchInput(k).value;
           }
 
-
-
           a=mergeWatch(null,readWatch(raw));
         }
         const d=getOrCreateDayForWrite(currentDate);
 
-        d.activity_summary=a;syncLegacyExerciseSummary(d);saveState();renderAll();
+        d.activity_summary=a;syncLegacyExerciseSummary(d);if(!saveState())return;renderAll();
         showToast(clear?'Resumen retirado. Sesiones conservadas.':'Actividad del día actualizada');
       }catch(e){showToast(e.message,'rose')}
     }
     function setSessionExtra(index,value){
       const d=getOrCreateDayForWrite(currentDate);
-      d.exerciseSessions[index].outsideWatch=value;syncLegacyExerciseSummary(d);saveState();renderAll();
+      d.exerciseSessions[index].outsideWatch=value;syncLegacyExerciseSummary(d);if(!saveState())return;renderAll();
     }
     function watchWeek(dates){
       const entries=dates.filter(i=>i<=getLocalISODate(new Date())).map(i=>appState.days[i]).filter(d=>d?.activity_summary);
@@ -2132,29 +2155,6 @@ License: GPL-2.0+
         entries.length?'Balance estimado '+(balances.length?wf(avg(balances))+' kcal/día':'pendiente')+' · '+balances.length+' de '+entries.length+' días con cierre y gasto completo':''].filter(Boolean).join(' · ');
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     function renderBC(d){
       const active=activeRoutine(d);
       el('bc-count').textContent=active.length+' / 5';
@@ -2166,11 +2166,6 @@ License: GPL-2.0+
       }).join('');
       el('bc-grams').value=d?.routine?.grams||6;
       renderWatch(d);
-
-
-
-
-
 
       el('bc-coverage').textContent=(d?.microCount||0)+'/16';
     }
@@ -2288,7 +2283,7 @@ License: GPL-2.0+
     }
 
     function getAiName() {
-      return (appState.profile && appState.profile.aiName && appState.profile.aiName.trim()) || 'Gemini';
+      return (appState.profile && appState.profile.aiName && appState.profile.aiName.trim()) || 'IA';
     }
 
     function getLocalISODate(dateObj) {
@@ -2388,11 +2383,11 @@ License: GPL-2.0+
       if (!Array.isArray(day.hydrationLog)) day.hydrationLog = [];
       if (!Array.isArray(day.supplements)) day.supplements = [];
 
-      // Normalizar entradas de hidratación + total legado sin desglose
+      const hydIds=new Set(),sessionIds=new Set();
       day.hydrationLog = day.hydrationLog
         .filter(e => e && (Number(e.ml) || 0) > 0)
         .map((e, idx) => ({
-          id: e.id || ('hyd_mig_' + idx + '_' + (Number(e.ml) || 0)),
+          id:unique292(e.id,'hyd_mig_'+idx,hydIds,e.source==='routine'&&['routine_te','routine_kefir'].includes(e.id)&&day.routine?.[e.id.slice(8)]===true),
           label: e.label || 'Agua',
           ml: Math.round(Number(e.ml) || 0),
           source: e.source || 'manual',
@@ -2430,7 +2425,7 @@ License: GPL-2.0+
             const inferred = (kcal >= 250 || /hiit|fuerza|gym|pesas|trote|cardio/i.test(name)) ? 'high' : 'low';
             const intensity = (s.intensity === 'high' || s.intensity === 'low') ? s.intensity : inferred;
             return {
-              id: s.id || ('ex_mig_' + idx + '_' + kcal),
+              id:unique292(s.id,'ex_mig_'+idx,sessionIds),
               name,
               outsideWatch:s.outsideWatch===true,
               kcal,
@@ -2542,28 +2537,28 @@ License: GPL-2.0+
     function migrateState(parsed) {
       const isLegacyV1 = !parsed.schemaVersion || parsed.schemaVersion < 2;
       const p = parsed.profile || {};
-      const migratedProfile = {
+      const migratedProfile = { ...p,
         name: p.name || '',
-        aiName: p.aiName || (isLegacyV1 ? 'Xely' : 'Gemini'),
+        aiName: p.aiName || (isLegacyV1 ? 'Xely' : 'IA'),
         sex: p.sex === 'female' ? 'female' : 'male',
-        age: Number(p.age) || 37,
-        height: Number(p.height) || 173,
-        weight: Number(p.weight) || 79,
+        age:p.age??(isLegacyV1?37:30),height:p.height??(isLegacyV1?173:170),weight:p.weight??(isLegacyV1?79:70),
+
+
         stepGoal:Number(p.stepGoal)||8000,fixedDefault:p.fixedDefault??true,
-        activityLevel: ACTIVITY_FACTORS[p.activityLevel] ? p.activityLevel : 'moderate',
+        activityLevel: ACTIVITY_FACTORS[p.activityLevel] ? p.activityLevel : (isLegacyV1 ? 'moderate' : 'light'),
         dryClimate: p.dryClimate !== undefined ? Boolean(p.dryClimate) : isLegacyV1,
-        manualKcal: p.manualKcal ? Number(p.manualKcal) : null,
-        manualProtein: p.manualProtein ? Number(p.manualProtein) : null,
-        goal: p.goal || 'recomp',
-        fastingMode: p.fastingMode || '20:4',
-        isFasting: p.isFasting !== undefined ? Boolean(p.isFasting) : true,
+        manualKcal:p.manualKcal??null,manualProtein:p.manualProtein??null,
+
+        goal: p.goal || (isLegacyV1 ? 'recomp' : 'maint'),
+        fastingMode: p.fastingMode || (isLegacyV1 ? '20:4' : 'Libre'),
+        isFasting: p.isFasting !== undefined ? Boolean(p.isFasting) : isLegacyV1,
         onboarded: p.onboarded !== undefined ? Boolean(p.onboarded) : true
       };
 
       const days = parsed.days || {};
       Object.keys(days).forEach(k=>{normalizeLegacyDay(days[k]);days[k].fixedEnergyGoal??=false;});
 
-      return {
+      return { ...parsed,
         schemaVersion: 2,
         lastBackupAt: parsed.lastBackupAt || null,
         backupReminderDismissedAt: parsed.backupReminderDismissedAt || null,
@@ -2573,61 +2568,324 @@ License: GPL-2.0+
       };
     }
 
-    function init() {
-      const saved = localStorage.getItem('kaireon_biocore_v1');
-      let shouldOnboard = false;
 
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          appState = migrateState(parsed);
-          saveState();
-          shouldOnboard = !appState.profile.onboarded;
-        } catch (e) {
-          console.error('Error leyendo storage:', e);
+    // Validación de formatos de respaldo 1 y 2 antes de migrar o modificar el historial.
+    function require292(condition,field){
+      if(!condition)throw Error('Registro inválido en '+field);
+    }
+    const record292=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+    const number292=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=Number.MAX_SAFE_INTEGER;
+    const date292=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&getLocalISODate(parseLocalDate(x))===x;
+    function validateBackup(b){
+      require292(record292(b)&&record292(b.profile)&&record292(b.days),'perfil o días');
+      require292(b.schemaVersion===undefined||[1,2].includes(b.schemaVersion),'versión de respaldo');
+      const p=b.profile;
+      function texts(o,keys,id){
+        for(const k of keys)if(o[k]!=null)require292(typeof o[k]==='string',id+' · '+k);
+      }
+      function numbers(o,keys,id){
+        for(const k of keys)if(o[k]!=null)require292(number292(o[k]),id+' · '+k);
+      }
+      function flags(o,keys,id){
+        for(const k of keys)if(o[k]!=null)require292(typeof o[k]==='boolean',id+' · '+k);
+      }
+      function micros(o,id){
+        if(o==null)return;
+        require292(record292(o),id);numbers(o,Object.keys(o),id);
+      }
+      for(const k of ['lastBackupAt','backupReminderDismissedAt'])if(b[k]!=null)require292(typeof b[k]==='string'&&Number.isFinite(Date.parse(b[k])),'fecha de respaldo');
+      texts(p,['name','aiName','fastingMode'],'perfil');
+      flags(p,['onboarded','dryClimate','fixedDefault','isFasting'],'perfil');
+      numbers(p,['age','height','weight','stepGoal','manualKcal','manualProtein'],'perfil');
+      if(b.schemaVersion===2)for(const k of ['age','weight','height'])require292(number292(p[k]),'perfil · '+k);
+      require292(p.sex==null||['male','female'].includes(p.sex),'sexo');
+      require292(!p.goal||['maint','recomp','surplus'].includes(p.goal),'objetivo');
+      require292(!p.activityLevel||Object.hasOwn(ACTIVITY_FACTORS,p.activityLevel),'actividad');
+      if(b.weightLog!=null)require292(Array.isArray(b.weightLog),'historial de peso');
+      for(const [date,d] of Object.entries(b.days)){
+        require292(date292(date)&&record292(d),'fecha o jornada');
+        require292(['meals','water','hydrationLog','exercise','exerciseSessions','micros','fastingHours','supplements','activity_summary','routine'].some(k=>d[k]!=null),date+' · día vacío');
+        texts(d,['fastGoal','microsCoverage'],date);
+        require292(!d.fastEnd&&!d.fastEndManual||validClock(d.fastStart),date+' · inicio de ayuno');
+        numbers(d,['water','legacyWater','fastingHours'],date);
+        require292(!(d.fastingHours>72),date+' · ayuno');
+        flags(d,['fixedEnergyGoal','foodClosed','restDayExplicit','legacyNoClosure'],date);
+        for(const k of ['fastStart','fastEndManual','fastEnd'])if(d[k]!=null)require292(validClock(d[k]),date+' · hora');
+        for(const k of ['micros','baseMicros'])micros(d[k],date+' · '+k);
+        for(const k of ['meals','exerciseSessions','hydrationLog','supplements','importFingerprints']){
+          if(d[k]===undefined)continue;
+          require292(Array.isArray(d[k]),date+' · '+k);
+          for(const x of d[k]){
+            if(k==='importFingerprints'){require292(typeof x==='string',date+' · huella');continue}
+            require292(record292(x),date+' · '+k);
+            texts(x,['name','type','source','notes','label','time','reference_id'],date);
+            numbers(x,['kcal','protein','fat','carbs','ml'],date);
+            flags(x,['timeKnown','outsideWatch'],date);
+            if(k==='meals'||k==='supplements'||k==='exerciseSessions')require292(typeof x.name==='string'&&x.name.trim(),date+' · nombre');
+            if(k==='meals')require292(number292(x.kcal),date+' · kcal');
+            if(k==='hydrationLog')require292(Number.isInteger(x.ml)&&x.ml>0,date+' · ml');
+            if(k==='exerciseSessions')require292(Number.isInteger(x.kcal)&&x.kcal>0,date+' · sesión');
+            if(x.timeKnown)require292(validClock(x.time),date+' · hora');
+            if(x.dose!=null)require292(typeof x.dose==='string'||number292(x.dose),date+' · dosis');
+            for(const m of ['localMicros','importMicros','contribution'])micros(x[m],date);
+            if(x.glycemic!=null)require292(record292(x.glycemic),date+' · carga glucémica');
+            if(x.glycemic?.items!=null)require292(Array.isArray(x.glycemic.items)&&x.glycemic.items.every(i=>record292(i)&&typeof i.name==='string'&&(i.available_carbs_g==null||number292(i.available_carbs_g))),date+' · carga glucémica');
+          }
         }
-      } else {
-        // Usuario completamente nuevo (Palto, Anesska, Jocy, etc.)
-        shouldOnboard = true;
+        for(const key of ['targetsSnapshot','exercise','activity_summary','routine','routineTimes'])if(d[key]!=null)require292(record292(d[key]),date+' · '+key);
+        if(d.exercise){texts(d.exercise,['name'],date);numbers(d.exercise,['kcal'],date)}
+        if(d.routine){flags(d.routine,Object.keys(routines),date);require292(d.routine.grams==null||[6,15].includes(d.routine.grams),date+' · fibra')}
+        if(d.routineTimes)for(const t of Object.values(d.routineTimes))require292(validClock(t),date+' · rutina');
+        if(d.targetsSnapshot){
+          const s=d.targetsSnapshot;
+          texts(s,['goalLabel','goalKey'],date);
+          numbers(s,['protein','carbs','fat','kcal','baseWater'],date);
+          require292(s.kcal>0&&s.protein>0&&s.carbs!=null&&s.fat!=null,date+' · metas');
+        }
+        const a=d.activity_summary;
+        if(a){
+          require292(!a.date||a.date===date,date+' · fecha del reloj');
+          numbers(a,Object.keys(watchFields),date);
+          texts(a,['source'],date);flags(a,['day_complete','includes_sessions'],date);
+          const copy={...a};delete copy.date;
+          mergeWatch(null,readWatch(copy));
+        }
       }
-
-      el('m-gi').innerHTML='<option value="">Seleccionar</option>'+Object.keys(gi29).map(k=>`<option>${k}</option>`).join('');
-      document.getElementById('date-picker').value = currentDate;
-      renderAll();
-
-      if (shouldOnboard) {
-        openModal('onboarding-modal');
+      return b;
+    }
+    function unique292(raw,alt,used,linked=false){
+      let base=safeId(raw,alt);
+      if(!linked&&base.startsWith('routine_'))base=alt;
+      let id=base,n=1;
+      while(used.has(id))id=base.slice(0,48)+'_'+n++;
+      used.add(id);return id;
+    }
+    function profileIssue(p){
+      const msg=validateBiometrics(p.age,p.height,p.weight);
+      if(msg)return msg;
+      if(!Number.isInteger(p.age)||!Number.isInteger(p.height))return 'Ingresa la edad y la estatura en números enteros.';
+      for(const [k,key,label] of [['manualKcal','kcal','kcal'],['manualProtein','protein','g de proteína']]){
+        const [lo,hi]=PROFILE_LIMITS[key];
+        if(p[k]!=null&&(!Number.isInteger(p[k])||p[k]<lo||p[k]>hi))return 'Usa un valor entero entre '+lo+' y '+hi+' '+label+' o deja el campo vacío.';
       }
+      const goal=calculateBiometricGoals(p).goals[p.goal||'maint'];
+      return goal?.incompatible?'Metas incompatibles. La proteína y las grasas del perfil requieren '+(goal.protein*4+goal.fat*9)+' kcal y tu meta es de '+goal.kcal+'. Ajusta el objetivo o los valores manuales.':'';
+    }
+    function low292(p){
+      return p.manualKcal!=null&&p.manualKcal<(p.sex==='female'?1200:1500);
+    }
+    const lowText='Meta manual inferior al umbral de BioCore. Verifica tu pauta con un profesional de salud antes de utilizarla.';
+    function readForm292(prefix){
+      const val=k=>el(prefix+'-'+k).value;
+      const num=k=>el(prefix+'-'+k).validity?.badInput?NaN:Number(val(k));
+      const manual=k=>prefix==='ob'||(!el('cfg-'+k).validity?.badInput&&val(k)==='')?null:num(k);
+      const p={...appState.profile,name:val('name').trim(),aiName:val('ainame').trim()||'IA',
+        sex:val('sex')==='female'?'female':'male',age:num('age'),height:num('height'),weight:num('weight'),
+        dryClimate:el(prefix+'-dryclimate').checked,activityLevel:val('activity')||'light',
+        goal:prefix==='ob'?val('goal')||'maint':val('goal292')||appState.profile.goal,
+        manualKcal:manual('manual-kcal'),manualProtein:manual('manual-prot'),onboarded:true};
+      if(prefix==='cfg'){p.fixedDefault=el('cfg-fixed').checked;p.stepGoal=Math.max(1,Math.round(num('steps')||8000))}
+      return p;
+    }
+    function saveForm292(prefix){
+      const p=readForm292(prefix),msg=profileIssue(p);
+      if(msg){showToast(msg,'rose');return}
+      if(low292(p)&&!confirm(lowText+' ¿Confirmas que quieres conservar esta meta?'))return;
+      appState.profile=p;
+      const d=appState.days[currentDate];
+      if(d&&!d.foodClosed){d.fixedEnergyGoal=p.fixedDefault??true;d.targetsSnapshot=createCurrentSnapshot()}
+      closeModal(prefix==='ob'?'onboarding-modal':'settings-modal');
+      if(!saveState())return;
+      renderAll();showToast('Perfil guardado','gold');
     }
 
-    function saveOnboarding() {
-      const p = appState.profile;
-      p.name = document.getElementById('ob-name').value.trim();
-      p.aiName = document.getElementById('ob-ainame').value.trim() || 'Gemini';
-      p.sex = document.getElementById('ob-sex').value === 'female' ? 'female' : 'male';
-      p.age = parseInt(document.getElementById('ob-age').value, 10) || 30;
-      p.height = parseInt(document.getElementById('ob-height').value, 10) || 170;
-      p.weight = parseFloat(document.getElementById('ob-weight').value) || 70;
-      p.activityLevel = document.getElementById('ob-activity').value || 'light';
-      p.goal = document.getElementById('ob-goal').value || 'recomp';
-      p.dryClimate = document.getElementById('ob-dryclimate').checked;
-      p.onboarded = true;
 
-      saveState();
-      closeModal('onboarding-modal');
-      renderAll();
-      showToast(p.name ? `Perfil configurado para ${p.name}` : 'Perfil biométrico configurado', 'gold');
+    let persisted292=null,dirty292=false,damaged292=null,lock292='',readFailed292=false;
+    const cleanInitial=JSON.stringify(appState);
+    const warning292='Los cambios están solo en memoria. Reintenta o descarga una copia antes de salir.';
+    function write292(key,raw){
+      if(raw===null)localStorage.removeItem(key);
+      else localStorage.setItem(key,raw);
+      if(localStorage.getItem(key)!==raw)throw Error('No se pudo verificar la escritura.');
     }
-
-    function saveState() {
-      try {
+    function showStatus292(){
+      const box=el('persist292');
+      box.hidden=!dirty292;
+      el('save-info292').textContent=warning292;
+      if(dirty292)el('save-info292').textContent+=readFailed292?' El almacenamiento está bloqueado.':'';
+    }
+    function canWrite292(){
+      if(readFailed292||localStorage.getItem(STORAGE_KEY)!==persisted292)
+        throw Error('El historial cambió en otra ventana o no está disponible. Descarga tus cambios y vuelve a abrir BioCore.');
+    }
+    function saveState(){
+      try{
+        if(lock292)throw Error(lock292);
         refreshFast(appState.days[currentDate],currentDate);
         if(appState.days[currentDate])consolidate(appState.days[currentDate]);
-        localStorage.setItem('kaireon_biocore_v1', JSON.stringify(appState));
-      } catch (e) {
-        console.error('Error guardando estado:', e);
+        const raw=JSON.stringify(appState);
+        validateBackup(JSON.parse(raw));
+        canWrite292();write292(STORAGE_KEY,raw);
+        persisted292=raw;dirty292=false;showStatus292();return true;
+      }catch(err){
+        dirty292=true;
+        showStatus292();
+        renderAll();
+        const msg=/^Registro inválido|^El historial/.test(err.message)?err.message:warning292;
+        el('save-info292').textContent=msg+' · Sin guardar';
+        showToast(msg,'rose');return false;
       }
     }
+    function retry292(){
+      if(saveState()){renderAll();showToast('Cambios guardados y verificados','gold')}
+    }
+    function init(){
+      el('m-gi').innerHTML='<option value="">Seleccionar</option>'+Object.keys(gi29).map(k=>`<option>${k}</option>`).join('');
+      lock292='';damaged292=null;readFailed292=false;
+      try{persisted292=localStorage.getItem(STORAGE_KEY)}
+      catch(_){readFailed292=true;lock292='No se pudo abrir el almacenamiento. Revisa los permisos del navegador y vuelve a intentarlo. Ningún dato se ha reemplazado.'}
+      if(!readFailed292&&persisted292!==null){
+        try{appState=validateBackup(migrateState(validateBackup(JSON.parse(persisted292))))}
+        catch(_){
+          damaged292=persisted292;
+          const backed=preserveDamaged292();
+          lock292='No se pudo validar el historial. El original continúa intacto. '+(backed?'Se verificó una copia de recuperación.':'No se pudo guardar otra copia. Descarga el original antes de continuar.');
+        }
+      }else if(!readFailed292)appState=JSON.parse(cleanInitial);
+      el('date-picker').value=currentDate;renderAll();updateRecoveryButtons();
+      if(!lock292&&!appState.profile.onboarded&&!profileIssue(appState.profile))openModal('onboarding-modal');
+    }
+    function preserveDamaged292(){
+      if(damaged292===null)return true;
+      try{
+        const old=localStorage.getItem(CORRUPT_KEY);
+        if(old!==null)return old===damaged292;
+        write292(CORRUPT_KEY,damaged292);return true;
+      }catch(_){return false}
+    }
+    function recoveryView292(){
+      const issue=lock292||profileIssue(appState.profile),paused=!!issue;
+      el('review292').hidden=!paused;el('main292').hidden=paused;el('header292').hidden=paused;
+      el('low292').hidden=paused||!low292(appState.profile);
+      el('review-reason292').textContent=issue;
+      el('fix292').hidden=!!lock292;
+      el('raw292').hidden=damaged292===null;
+      el('start292').hidden=damaged292===null;
+      el('read-again292').hidden=!readFailed292;
+      el('review-import292').hidden=readFailed292;
+      el('review-export292').hidden=!!lock292;
+      el('review-history292').textContent=paused&&!lock292?Object.keys(appState.days).sort().reverse().map(key=>{
+        const d=appState.days[key];return clDate(key)+' · '+d.meals.length+' comidas · '+wf(d.water)+' ml';
+      }).join('\n'):'';
+      el('review-undo292').hidden=true;
+      try{el('review-undo292').hidden=readFailed292||!localStorage.getItem(PREV_KEY)}catch(_){}
+      return paused;
+    }
+    function resetDamaged292(){
+      if(!confirm('¿Iniciar otro perfil y conservar el original en recuperación?'))return;
+      if(!preserveDamaged292())return showToast('No se pudo verificar la copia. El original sigue intacto.','rose');
+      try{
+        canWrite292();write292(STORAGE_KEY,null);persisted292=null;
+        lock292='';damaged292=null;appState=JSON.parse(cleanInitial);renderAll();openModal('onboarding-modal');
+      }catch(_){showToast('No fue posible reiniciar el perfil.','rose')}
+    }
+    function download292(raw,name){
+      const u=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+      const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);
+      try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+    }
+    function downloadCorruptBackup(){
+      try{
+        const raw=damaged292??localStorage.getItem(CORRUPT_KEY);
+        if(raw===null)throw Error();
+        download292(raw,'BioCore-original-sin-modificar.json');
+      }catch(_){showToast('La copia no está disponible.','rose')}
+    }
+    function exportBackup(){
+      try{
+        const stamp=new Date().toISOString();
+        download292(JSON.stringify({...appState,lastBackupAt:stamp},null,2),'Kaireon_BioCore_'+currentDate+'.json');
+        if(!dirty292&&!lock292)markBackup292(stamp)
+        showToast('Descarga solicitada. Comprueba que recibiste el JSON.','gold');
+      }catch(_){showToast('No se pudo iniciar la descarga. Prueba copiar el código.','rose')}
+    }
+    function markBackup292(stamp){
+      appState.lastBackupAt=stamp;
+      if(saveState()){
+        updateBackupReminder();
+        el('cfg-backup-status').textContent='Último respaldo · '+new Date(stamp).toLocaleDateString('es-CL');
+      }
+    }
+    async function copyExpressBackupCode(){
+      const {compact,kb,daysCount}=getBackupSizeStats();
+      try{
+        if(!navigator.clipboard?.writeText)throw Error();
+        await navigator.clipboard.writeText(compact);
+        showToast('Código copiado · '+kb+' KB · '+daysCount+' días','gold');
+      }catch(_){if(!fallbackCopyText(compact,'Código de respaldo copiado'))return}
+      if(!dirty292&&!lock292&&JSON.stringify(appState)===compact)markBackup292(new Date().toISOString());
+    }
+    // El historial se publica en memoria únicamente después de verificar la escritura.
+    function restore292(raw,undo=false){
+      if(dirty292){showToast('Hay cambios pendientes. Reintenta guardar o descarga una copia antes de recargar.','rose');return false}
+      let candidate,encoded;
+      try{
+        candidate=migrateState(validateBackup(JSON.parse(raw)));
+        validateBackup(candidate);encoded=JSON.stringify(candidate);
+      }catch(err){
+        showToast(err.message.startsWith('Registro inválido')?err.message:'Respaldo incompleto o incompatible. Tu historial sigue intacto.','rose');return false;
+      }
+      const info=profileIssue(candidate.profile)|| (low292(candidate.profile)?lowText:'');
+      if(!undo&&!confirm('¿Restaurar '+Object.keys(candidate.days).length+' días? Se sustituirá el historial actual y la copia anterior de deshacer.'+(info?'\n\n'+info:'')))return false;
+      let previous,backup,staged=false;
+      try{
+        canWrite292();
+        if(damaged292!==null&&!preserveDamaged292())throw Error('Falta copia del original');
+        previous=localStorage.getItem(PREV_KEY);
+        if(undo&&previous!==raw)throw Error('Copia modificada');
+        if(!undo&&damaged292===null){
+          backup=persisted292??JSON.stringify(appState);
+          staged=true;write292(PREV_KEY,backup);
+        }
+        canWrite292();write292(STORAGE_KEY,encoded);
+      }catch(_){
+        let warning='No pude verificar la restauración. Revisa el espacio y vuelve a abrir BioCore antes de editar.';
+        try{
+          const actual=localStorage.getItem(STORAGE_KEY);
+          if(actual===encoded&&actual!==persisted292)write292(STORAGE_KEY,persisted292);
+          if(staged&&localStorage.getItem(PREV_KEY)===backup)write292(PREV_KEY,previous);
+          if(localStorage.getItem(STORAGE_KEY)===persisted292)warning='Restauración cancelada. Historial intacto. Revisa el espacio disponible.';
+        }catch(_){}
+        updateRecoveryButtons();showToast(warning,'rose');return false;
+      }
+      persisted292=encoded;appState=candidate;damaged292=null;lock292='';
+      let msg=undo?'Restauración deshecha y verificada.':'Historial restaurado y verificado.';
+      if(undo){try{if(localStorage.getItem(PREV_KEY)===raw)write292(PREV_KEY,null)}catch(_){msg+=' La copia de recuperación sigue guardada.'}}
+      el('express-backup-input').value='';
+      closeModal('settings-modal');closeModal('onboarding-modal');
+      setActiveView('day');updateRecoveryButtons();
+      if(!appState.profile.onboarded&&!profileIssue(appState.profile))openModal('onboarding-modal');
+      showToast(msg,'gold');return true;
+    }
+    function undoLastRestore(){
+      let raw;try{raw=localStorage.getItem(PREV_KEY)}catch(_){}
+      if(!raw)return showToast('No hay una copia disponible para deshacer.','rose');
+      if(confirm('¿Volver a la copia anterior? Se sustituirán también los cambios posteriores.'))return restore292(raw,true);
+    }
+    function restoreExpressBackupCode(){
+      const raw=el('express-backup-input').value.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
+      return restore292(raw);
+    }
+    function importBackup(event){
+      const input=event.target,file=input.files[0];if(!file)return;
+      input.value='';const reader=new FileReader();
+      reader.onload=e=>restore292(e.target.result);
+      reader.onerror=()=>showToast('No se pudo leer el archivo.','rose');reader.readAsText(file);
+    }
+    window.addEventListener('beforeunload',e=>{if(dirty292){e.preventDefault();e.returnValue=''}});
+
+
+    function saveOnboarding(){return saveForm292('ob')}
 
     // 4. NAVEGACIÓN DÍA | SEMANA
     function setActiveView(view) {
@@ -2668,12 +2926,14 @@ License: GPL-2.0+
 
     // 5. PROTOCOLO, AYUNO Y CIERRE DE ALIMENTACIÓN
     function changeGoal(goalKey) {
+      const issue=profileIssue({...appState.profile,goal:goalKey});
+      if(issue){renderAll();showToast(issue,'rose');return}
       appState.profile.goal = goalKey;
       const existing = appState.days[currentDate];
       if (existing && !existing.foodClosed) {
         existing.targetsSnapshot = createCurrentSnapshot();
       }
-      saveState();
+      if(!saveState())return;
       renderAll();
       const bio = calculateBiometricGoals(appState.profile);
       showToast(`Perfil actualizado a ${bio.goals[goalKey].label}`, 'gold');
@@ -2682,13 +2942,7 @@ License: GPL-2.0+
     function setFastingMode(mode) {
       const day=getOrCreateDayForWrite(currentDate);day.fastGoal=mode;
       if(currentDate===todayBC())appState.profile.fastingMode=mode;
-      saveState();renderAll();showToast('Meta de ayuno · '+mode);
-
-
-
-
-
-
+      if(!saveState())return;renderAll();showToast('Meta de ayuno · '+mode);
 
     }
 
@@ -2697,7 +2951,7 @@ License: GPL-2.0+
       const day = getOrCreateDayForWrite(currentDate);
       delete day.fastStart;delete day.fastEnd;delete day.fastEndManual;
       day.fastingHours = h;
-      saveState();
+      if(!saveState())return;
       renderAll();
       showToast(h > 0 ? `Ayuno del día registrado: ${h}h` : 'Día marcado sin ayuno', h >= 16 ? 'pneuma' : 'gold');
     }
@@ -2737,7 +2991,7 @@ License: GPL-2.0+
       if (writable.foodClosed) {
         writable.legacyNoClosure = false;
       }
-      saveState();
+      if(!saveState())return;
       renderAll();
       if (writable.foodClosed) {
         openDayClosureModal();
@@ -2800,7 +3054,7 @@ License: GPL-2.0+
         time: new Date().toTimeString().slice(0, 5)
       });
       recalcDayWater(day);
-      saveState();
+      if(!saveState())return;
       renderAll();
     }
 
@@ -2811,7 +3065,7 @@ License: GPL-2.0+
         showToast('Ingresa una cantidad válida en ml', 'rose');
         return;
       }
-      addHydration(ml, 'Manual');
+      addHydration(ml, 'Manual'); if(dirty292)return;
       input.value = '';
       showToast(`+${ml} ml registrados`, 'pneuma');
     }
@@ -2825,7 +3079,7 @@ License: GPL-2.0+
       if(entryId.startsWith('routine_'))return editRoutine(entryId.slice(8));
       const [removed] = day.hydrationLog.splice(idx, 1);
       recalcDayWater(day);
-      saveState();
+      if(!saveState())return;
       renderAll();
       showToast(`Quitado: ${removed.label} (-${removed.ml} ml)`, 'gold');
     }
@@ -2846,7 +3100,7 @@ License: GPL-2.0+
       if(day.hydrationLog.at(-1).source==='routine')return removeHydrationEntry(day.hydrationLog.at(-1).id);
       const removed = day.hydrationLog.pop();
       recalcDayWater(day);
-      saveState();
+      if(!saveState())return;
       renderAll();
       showToast(`Quitada última: ${removed.label} (-${removed.ml} ml)`, 'gold');
     }
@@ -2865,7 +3119,7 @@ License: GPL-2.0+
         time: new Date().toTimeString().slice(0, 5)
       });
       syncLegacyExerciseSummary(day);
-      saveState();
+      if(!saveState())return;
       renderAll();
       const tag = intensity === 'high' ? 'Alta demanda' : 'Moderada';
       showToast(`Sesión añadida: ${name} (+${cleanKcal} kcal · ${tag})`, 'pneuma');
@@ -2879,7 +3133,7 @@ License: GPL-2.0+
       if (idx === -1) return;
       const [removed] = day.exerciseSessions.splice(idx, 1);
       syncLegacyExerciseSummary(day);
-      saveState();
+      if(!saveState())return;
       renderAll();
       showToast(`Sesión quitada: ${removed.name} (-${removed.kcal} kcal)`, 'gold');
     }
@@ -2908,7 +3162,7 @@ License: GPL-2.0+
       day.exerciseSessions = [];
       day.restDayExplicit = true;
       syncLegacyExerciseSummary(day);
-      saveState();
+      if(!saveState())return;
       renderAll();
       showToast('Día de descanso marcado expresamente', 'gold');
     }
@@ -2939,7 +3193,7 @@ License: GPL-2.0+
       if(removed?.importMicros)for(const [k,v] of Object.entries(removed.importMicros)){
         if(day.baseMicros[k]!=null)day.baseMicros[k]=day.baseMicros[k]<=v?null:roundBC(day.baseMicros[k]-v);
       }
-      saveState();
+      if(!saveState())return;
       renderAll();
       showToast('Elemento retirado de Suplementos y Probióticos', 'gold');
     }
@@ -2976,7 +3230,7 @@ License: GPL-2.0+
       if(giName&&(!n||+n<0||+n>carbs+1))return showToast('Revisa los carbohidratos disponibles','rose');
       const glycemic=giName?{confidence:'medium',complete:el('m-all').checked,items:[{name:giName,available_carbs_g:+n}]}:null;
 
-      if (!name || kcal <= 0 || [protein, carbs, fat].some(n => n < 0)) {
+      if (!name || ![kcal,protein,carbs,fat,...Object.values(localMicros)].every(number292) || kcal <= 0 || [protein, carbs, fat].some(n => n < 0)) {
         showToast('Revisa la descripción, las calorías y los macronutrientes', 'rose');
         return;
       }
@@ -2994,7 +3248,7 @@ License: GPL-2.0+
       ['m-name', 'm-kcal', 'm-prot', 'm-carb', 'm-fat','m-fiber','m-sugar'].forEach(id => document.getElementById(id).value = '');
       el('m-time').value=el('m-gi').value=el('m-available').value='';el('m-all').checked=false;
       closeModal('manual-meal-modal');
-      saveState();
+      if(!saveState())return;
       renderAll();
       showToast('Ingesta registrada (alimentación abierta)', 'gold');
     }
@@ -3004,7 +3258,7 @@ License: GPL-2.0+
       if(!validClock(t)||!Number.isFinite(localStamp(currentDate,t))||localStamp(currentDate,t)>Date.now())return showToast('Revisa la hora de consumo','rose');
       const d=getOrCreateDayForWrite(currentDate);
       d.meals[i].time=t;d.meals[i].timeKnown=true;
-      saveState();renderAll();showToast('Hora de consumo confirmada');
+      if(!saveState())return;renderAll();showToast('Hora de consumo confirmada');
     }
     function deleteMeal(index) {
       const day = appState.days[currentDate];
@@ -3014,7 +3268,7 @@ License: GPL-2.0+
         if(day.baseMicros[k]!=null)day.baseMicros[k]=day.baseMicros[k]<=v?null:roundBC(day.baseMicros[k]-v);
       }
       markMealChange(day);
-      saveState();
+      if(!saveState())return;
       renderAll();
       showToast('Entrada eliminada (alimentación abierta)', 'gold');
     }
@@ -3036,7 +3290,7 @@ License: GPL-2.0+
       btn.textContent = 'Reiniciar Día';
       btn.classList.remove('border-rose-500/60', 'text-rose-300');
       delete appState.days[currentDate];
-      saveState();
+      if(!saveState())return;
       renderAll();
       showToast('Registro del día eliminado', 'pneuma');
     }
@@ -3071,6 +3325,12 @@ License: GPL-2.0+
         if (key in data && !Array.isArray(data[key])) throw new Error('Lista inválida');
       }
       if('activity_summary' in data&&!data.activity_summary)throw Error('Actividad inválida');
+      const quantity=v=>['string','number'].includes(typeof v)&&String(v).trim()&&number292(Number(v));
+      if(data.hydration_ml!=null&&!quantity(data.hydration_ml))throw Error('Agua inválida');
+      for(const k of ['meals','supplements','hydration_items'])for(const x of data[k]||[]){
+        if(!record292(x))throw Error('Entrada inválida');
+        for(const field of ['kcal','protein','carbs','fat','ml'])if(x[field]!=null&&!quantity(x[field]))throw Error('Cantidad inválida');
+      }
       return normalizeReport(data);
     }
 
@@ -3292,7 +3552,7 @@ License: GPL-2.0+
           }
           if(mode!=='replace'||(!data.meals?.length&&!data.hydration_items?.length&&!data.supplements?.length&&!data.hydration_ml))mode='update_micros';
         } else if (mode === 'update_micros') {
-          showToast('Para actualizar los totales, pega el cierre diario de tu Gem.', 'rose');
+          showToast('Para actualizar los totales, pega el cierre diario de tu IA.', 'rose');
           return;
         }
         if(data.conflicts.length&&!confirm('Valores distintos para '+data.conflicts.join(', ')+'. Se usará la clave prioritaria. ¿Continuar?'))return;
@@ -3382,7 +3642,7 @@ License: GPL-2.0+
                   id: 'hyd_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
                   label: item.label || `Bebida ${getAiName()}`,
                   ml,
-                  source: 'xely',
+                  source: 'ai',
                   time: item.time || new Date().toTimeString().slice(0, 5)
                 });
               }
@@ -3394,7 +3654,7 @@ License: GPL-2.0+
               id: 'hyd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
               label: `Bebidas (${getAiName()})`,
               ml,
-              source: 'xely',
+              source: 'ai',
               time: new Date().toTimeString().slice(0, 5)
             });
           }
@@ -3431,8 +3691,9 @@ License: GPL-2.0+
           baseDay.importFingerprints.push(fingerprint);
         }
 
+        validateBackup({schemaVersion:2,profile:appState.profile,days:{[currentDate]:baseDay}});
         appState.days[currentDate] = baseDay;
-        saveState();
+        if(!saveState()){resetImportReplaceConfirm();closeModal('import-modal');el('json-input').value='';return}
         resetImportReplaceConfirm();
         closeModal('import-modal');
         document.getElementById('json-input').value = '';
@@ -3459,62 +3720,14 @@ License: GPL-2.0+
     }
 
     // 8. PERFIL, GEM PROMPT Y RESPALDO
-    function updateSettingsPreview() {
-      const tempProfile = {
-        sex: document.getElementById('cfg-sex').value,
-        age: parseInt(document.getElementById('cfg-age').value, 10) || 30,
-        height: parseInt(document.getElementById('cfg-height').value, 10) || 170,
-        weight: parseFloat(document.getElementById('cfg-weight').value) || 70,
-        activityLevel: document.getElementById('cfg-activity').value,
-        dryClimate: document.getElementById('cfg-dryclimate').checked,
-        manualKcal: document.getElementById('cfg-manual-kcal').value || null,
-        manualProtein: document.getElementById('cfg-manual-prot').value || null
-      };
-      const bio = calculateBiometricGoals(tempProfile);
-      const prevEl = document.getElementById('cfg-live-preview');
-      if (!prevEl) return;
-
-      prevEl.innerHTML = `
-        <div class="flex flex-wrap justify-between gap-2 text-zinc-300">
-          <span>Gasto base estimado (TDEE): <strong class="font-mono text-white">${bio.tdee.toLocaleString('es-CL')} kcal</strong></span>
-          <span>Agua base: <strong class="font-mono text-pneuma-glow">${bio.baseWater.toLocaleString('es-CL')} ml</strong></span>
-        </div>
-        <div class="grid grid-cols-3 gap-2 pt-1.5 border-t border-white/5 font-mono text-[11px]">
-          <div><span class="text-zinc-400 block">Recomposición</span><strong class="text-gold-pale">${bio.goals.recomp.kcal} kcal · ${bio.goals.recomp.protein}g P</strong></div>
-          <div><span class="text-zinc-400 block">Mantenimiento</span><strong class="text-zinc-200">${bio.goals.maint.kcal} kcal · ${bio.goals.maint.protein}g P</strong></div>
-          <div><span class="text-zinc-400 block">Superávit</span><strong class="text-pneuma-glow">${bio.goals.surplus.kcal} kcal · ${bio.goals.surplus.protein}g P</strong></div>
-        </div>
-      `;
+    function updateSettingsPreview(){
+      const p=readForm292('cfg'),err=profileIssue(p),out=el('cfg-live-preview');
+      if(err){out.textContent=err;return}
+      const bio=calculateBiometricGoals(p),g=bio.goals[p.goal];
+      out.textContent=[g.label+' · '+wf(g.kcal)+' kcal',g.protein+' g proteína · '+g.carbs+' g carbohidratos · '+g.fat+' g grasas',
+        'Gasto estimado '+wf(bio.tdee)+' kcal · Agua '+wf(bio.baseWater)+' ml',low292(p)?lowText:''].filter(Boolean).join('\n');
     }
-
-    function saveProfileSettings() {
-      const p = appState.profile;
-      p.name = document.getElementById('cfg-name').value.trim();
-      p.aiName = document.getElementById('cfg-ainame').value.trim() || 'Gemini';
-      p.sex = document.getElementById('cfg-sex').value === 'female' ? 'female' : 'male';
-      p.age = parseInt(document.getElementById('cfg-age').value, 10) || 30;
-      p.height = parseInt(document.getElementById('cfg-height').value, 10) || 170;
-      p.weight = parseFloat(document.getElementById('cfg-weight').value) || 70;
-      p.stepGoal=Math.max(1,Math.round(Number(el('cfg-steps').value)||8000));p.fixedDefault=el('cfg-fixed').checked;
-      p.activityLevel = document.getElementById('cfg-activity').value || 'moderate';
-      p.dryClimate = document.getElementById('cfg-dryclimate').checked;
-
-      const mk = parseInt(document.getElementById('cfg-manual-kcal').value, 10);
-      const mp = parseInt(document.getElementById('cfg-manual-prot').value, 10);
-      p.manualKcal = (!isNaN(mk) && mk > 0) ? mk : null;
-      p.manualProtein = (!isNaN(mp) && mp > 0) ? mp : null;
-      p.onboarded = true;
-
-      const existing = appState.days[currentDate];
-      if (existing && !existing.foodClosed) {
-        existing.targetsSnapshot = createCurrentSnapshot();
-      if(existing&&!existing.foodClosed)existing.fixedEnergyGoal=p.fixedDefault;
-      }
-      saveState();
-      closeModal('settings-modal');
-      renderAll();
-      showToast('Parámetros biométricos actualizados', 'gold');
-    }
+    function saveProfileSettings(){return saveForm292('cfg')}
 
     function copyGemInstructions(customAiName) {
       const ai = (customAiName && customAiName.trim()) || getAiName();
@@ -3558,31 +3771,16 @@ License: GPL-2.0+
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(prompt).then(() => {
-          showToast('Instrucciones para tu Gem copiadas al portapapeles', 'gold');
-        }).catch(() => fallbackCopyText(prompt, 'Instrucciones para tu Gem copiadas'));
+          showToast('Instrucciones para tu IA copiadas al portapapeles', 'gold');
+        }).catch(() => fallbackCopyText(prompt, 'Instrucciones para tu IA copiadas'));
       } else {
-        fallbackCopyText(prompt, 'Instrucciones para tu Gem copiadas');
+        fallbackCopyText(prompt, 'Instrucciones para tu IA copiadas');
       }
-    }
-
-    function exportBackup() {
-      appState.lastBackupAt = new Date().toISOString();
-      saveState();
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appState, null, 2));
-      const dlAnchor = document.createElement('a');
-      const slug = appState.profile.name ? '_' + appState.profile.name.replace(/[^a-z0-9]/gi, '') : '';
-      dlAnchor.setAttribute('href', dataStr);
-      dlAnchor.setAttribute('download', `Kaireon_BioCore${slug}_${currentDate}.json`);
-      document.body.appendChild(dlAnchor);
-      dlAnchor.click();
-      dlAnchor.remove();
-      updateBackupReminder();
-      showToast('Respaldo JSON guardado con éxito', 'gold');
     }
 
     function dismissBackupReminder() {
       appState.backupReminderDismissedAt = new Date().toISOString();
-      saveState();
+      if(!saveState())return;
       updateBackupReminder();
     }
 
@@ -3611,9 +3809,6 @@ License: GPL-2.0+
       banner.classList.toggle('hidden', !needsBackup);
     }
 
-
-    let expressRestoreConfirmPending = false;
-
     function getBackupSizeStats() {
       const compact = JSON.stringify(appState);
       const kb = Math.max(0.1, Math.round((new Blob([compact]).size / 1024) * 10) / 10);
@@ -3621,94 +3816,26 @@ License: GPL-2.0+
       return { compact, kb, daysCount };
     }
 
-    function copyExpressBackupCode() {
-      appState.lastBackupAt = new Date().toISOString();
-      saveState();
-      const { compact, kb, daysCount } = getBackupSizeStats();
-      const msg = `Código de respaldo copiado (${kb} KB · ${daysCount} día(s))`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(compact).then(() => {
-          showToast(msg, 'gold');
-        }).catch(() => fallbackCopyText(compact, msg));
-      } else {
-        fallbackCopyText(compact, msg);
-      }
-      updateBackupReminder();
-      const statusEl = document.getElementById('cfg-backup-status');
-      if (statusEl) statusEl.textContent = `Último respaldo: ${new Date().toLocaleDateString('es-CL')}`;
-    }
-
-    function restoreExpressBackupCode() {
-      const input = document.getElementById('express-backup-input');
-      const raw = (input ? input.value : '').trim();
-      if (!raw) {
-        showToast('Pega primero un código de respaldo válido', 'rose');
-        return;
-      }
-      const btn = document.getElementById('btn-restore-express');
-      if (!expressRestoreConfirmPending) {
-        expressRestoreConfirmPending = true;
-        if (btn) btn.textContent = '¿Confirmar? Reemplazará tu historial actual';
-        setTimeout(() => {
-          expressRestoreConfirmPending = false;
-          if (btn) btn.textContent = 'Restaurar desde código';
-        }, 4000);
-        return;
-      }
-      expressRestoreConfirmPending = false;
-      if (btn) btn.textContent = 'Restaurar desde código';
-
-      try {
-        const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '');
-        const imported = JSON.parse(cleaned);
-        if (imported && imported.profile && imported.days) {
-          appState = migrateState(imported);
-          appState.lastBackupAt = new Date().toISOString();
-          saveState();
-          input.value = '';
-          closeModal('settings-modal');
-          renderAll();
-          showToast('Historial restaurado desde código', 'pneuma');
-        } else {
-          showToast('El código no corresponde a un respaldo completo de BioCore', 'rose');
-        }
-      } catch (err) {
-        showToast('Código inválido o incompleto. Verifica que se haya copiado entero.', 'rose');
-      }
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (imported && imported.profile && imported.days) {
-            appState = migrateState(imported);
-            appState.lastBackupAt = new Date().toISOString();
-            saveState();
-            closeModal('settings-modal');
-            renderAll();
-            showToast('Historial restaurado en Kairéon BioCore', 'pneuma');
-          } else {
-            showToast('Archivo de respaldo incompatible', 'rose');
-          }
-        } catch (err) {
-          showToast('Error al leer el archivo JSON', 'rose');
-        }
-      };
-      reader.readAsText(file);
+    function updateRecoveryButtons() {
+      let hasPrev = false, hasCorrupt = false;
+      try { hasPrev = !!localStorage.getItem(PREV_KEY); hasCorrupt = !!localStorage.getItem(CORRUPT_KEY); } catch (_) {}
+      const undoBtn = document.getElementById('btn-undo-restore');
+      const corruptBtn = document.getElementById('btn-download-corrupt');
+      const wrap = document.getElementById('recovery-tools');
+      if (undoBtn) undoBtn.classList.toggle('hidden', !hasPrev);
+      if (corruptBtn) corruptBtn.classList.toggle('hidden', !hasCorrupt);
+      if (wrap) wrap.classList.toggle('hidden', !(hasPrev || hasCorrupt));
     }
 
     // 9. RENDERIZADO GENERAL Y VISTA DÍA
     function escapeText(value) {
       const span = document.createElement('span');
       span.textContent = String(value ?? '');
-      return span.innerHTML;
+      return span.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function renderAll() {
+      if(recoveryView292())return;
       setCalendar29();
       const p = appState.profile;
       const bio = calculateBiometricGoals(p);
@@ -3747,7 +3874,7 @@ License: GPL-2.0+
 
       const sexShort = p.sex === 'female' ? 'M' : 'H';
       const climateTag = p.dryClimate ? ' · Clima seco' : '';
-      document.getElementById('profile-summary-strip').textContent = `${sexShort} · ${p.age}a · ${(p.height / 100).toFixed(2)}m · ${p.weight}kg${climateTag}`;
+      document.getElementById('profile-summary-strip').textContent = `${sexShort} · ${p.age} años · ${(p.height / 100).toFixed(2).replace('.', ',')} m · ${String(p.weight).replace('.', ',')} kg${climateTag}`;
 
       const curDayObj = getDayForRead(currentDate);
       const dayFastH = curDayObj ? (curDayObj.fastingHours || 0) : 0;
@@ -3761,8 +3888,6 @@ License: GPL-2.0+
           ? 'fast-btn px-3 py-1.5 text-xs font-semibold border bg-pneuma-deep/30 border-pneuma-core/55 text-pneuma-glow transition'
           : 'fast-btn px-3 py-1.5 text-xs font-medium border bg-obsidian-deep border-gold-dim text-zinc-400 hover:text-zinc-200 transition';
       });
-
-
 
       if (activeView === 'day') {
         renderEnergyAndMacros();
@@ -3921,7 +4046,7 @@ License: GPL-2.0+
                 <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-full border ${intClass}">${intLabel}</span>
                 ${s.time ? `<span class="text-[10px] font-mono text-zinc-500">${escapeText(s.time)}</span>` : ''}
               </div>
-              <button onclick="removeExerciseSession('${escapeText(s.id)}')" class="text-[11px] text-zinc-400 hover:text-rose-300 px-2 py-0.5 border border-white/10 hover:border-rose-400/40 transition shrink-0">Quitar</button>
+              <button onclick="removeExerciseSession('${safeId(s.id, '')}')" class="text-[11px] text-zinc-400 hover:text-rose-300 px-2 py-0.5 border border-white/10 hover:border-rose-400/40 transition shrink-0">Quitar</button>
             </div>
           `;
         }).join('');
@@ -3966,7 +4091,7 @@ License: GPL-2.0+
           `);
         }
         entries.forEach(entry => {
-          const accent = entry.source === 'xely' ? 'text-gold-pale' : 'text-pneuma-glow';
+          const accent = ['xely','ai'].includes(entry.source) ? 'text-gold-pale' : 'text-pneuma-glow';
           rows.push(`
             <div class="monolith-subcard px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
               <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -3974,7 +4099,7 @@ License: GPL-2.0+
                 <span class="font-mono font-semibold ${accent}">+${escapeText(entry.ml)} ml</span>
                 ${entry.time ? `<span class="font-mono text-[10px] text-zinc-500">${escapeText(entry.time)}</span>` : ''}
               </div>
-              <button onclick="removeHydrationEntry('${escapeText(entry.id)}')" class="text-[10px] text-zinc-400 hover:text-rose-300 px-2 py-0.5 border border-white/10 hover:border-rose-400/40 transition shrink-0">Quitar</button>
+              <button onclick="removeHydrationEntry('${safeId(entry.id, '')}')" class="text-[10px] text-zinc-400 hover:text-rose-300 px-2 py-0.5 border border-white/10 hover:border-rose-400/40 transition shrink-0">Quitar</button>
             </div>
           `);
         });
@@ -4002,22 +4127,6 @@ License: GPL-2.0+
       }
 
       list.innerHTML=items.map(item29).join('');
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     }
 
@@ -4220,17 +4329,6 @@ License: GPL-2.0+
 
       // Evaluación de ruptura de ayuno
       if(water<waterTarget*0.7){
-
-
-
-
-
-
-
-
-
-
-
 
         alerts.push(`💧 Hidratación baja (${water.toLocaleString('es-CL')} / ${waterTarget.toLocaleString('es-CL')} ml).`);
       }
@@ -4876,21 +4974,22 @@ License: GPL-2.0+
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg, 'gold');
+      let copied=false;try {
+        if(!document.execCommand('copy'))throw Error();
+        copied=true;        showToast(successMsg, 'gold');
       } catch (e) {
         showToast('No se pudo copiar automáticamente', 'rose');
       }
-      ta.remove();
+      ta.remove(); return copied;
     }
 
     // 11. MODALES Y TOASTS
     function openModal(id) {
       if (id === 'settings-modal') {
         const p = appState.profile;
+        el('cfg-goal292').value=p.goal;
         document.getElementById('cfg-name').value = p.name || '';
-        document.getElementById('cfg-ainame').value = p.aiName || 'Gemini';
+        document.getElementById('cfg-ainame').value = p.aiName || 'IA';
         document.getElementById('cfg-sex').value = p.sex || 'male';
         document.getElementById('cfg-age').value = p.age;
         document.getElementById('cfg-height').value = p.height;
@@ -4898,8 +4997,9 @@ License: GPL-2.0+
         el('cfg-steps').value=p.stepGoal||8000;el('cfg-fixed').checked=p.fixedDefault??true;
         document.getElementById('cfg-activity').value = p.activityLevel || 'moderate';
         document.getElementById('cfg-dryclimate').checked = Boolean(p.dryClimate);
-        document.getElementById('cfg-manual-kcal').value = p.manualKcal || '';
-        document.getElementById('cfg-manual-prot').value = p.manualProtein || '';
+        document.getElementById('cfg-manual-kcal').value = p.manualKcal ?? '';
+        document.getElementById('cfg-manual-prot').value = p.manualProtein ?? '';
+        updateRecoveryButtons();
 
         const statusEl = document.getElementById('cfg-backup-status');
         if (appState.lastBackupAt) {
